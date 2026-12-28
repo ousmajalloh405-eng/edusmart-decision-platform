@@ -1,0 +1,21 @@
+{
+  "description": "Une fiche par étudiant LMS, réunie depuis MySQL et Redis (et MongoDB si les codes se recoupent)",
+  "source": {
+    "index": ["edusmart-mysql-notes", "edusmart-mysql-progression", "edusmart-mysql-temps-connexion", "edusmart-mongodb-events", "edusmart-redis-*"],
+    "query": { "exists": { "field": "etudiant" } }
+  },
+  "dest": { "index": "etudiants-360", "pipeline": "edusmart-360" },
+  "pivot": {
+    "group_by": { "etudiant": { "terms": { "field": "etudiant" } } },
+    "aggregations": {
+      "nb_sources": { "cardinality": { "field": "source" } },
+      "derniere_activite": { "max": { "field": "@timestamp" } },
+      "notes": { "filter": { "term": { "entite": "notes" } }, "aggs": { "nombre": { "value_count": { "field": "score_pct" } }, "moyenne_pct": { "avg": { "field": "score_pct" } } } },
+      "parcours": { "filter": { "bool": { "must": [ { "term": { "source": "mysql" } }, { "term": { "entite": "progression" } } ] } }, "aggs": { "progression": { "max": { "field": "progression" } } } },
+      "connexions": { "filter": { "term": { "entite": "temps_connexion" } }, "aggs": { "nombre": { "value_count": { "field": "entite" } }, "minutes": { "sum": { "field": "duree_minutes" } } } },
+      "lignes_mysql": { "filter": { "term": { "source": "mysql" } } },
+      "lignes_mongodb": { "filter": { "term": { "source": "mongodb" } } },
+      "lignes_redis": { "filter": { "term": { "source": "redis" } } }
+    }
+  }
+}

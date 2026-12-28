@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # pour déposer les captures et le journal dans la branche « resultats »
+
+jobs:
+  regles:
+    name: Règles de nettoyage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby tests/test_nettoyage.rb
+      - run: python3 -m compileall -q pipeline Kibana tests
+
+  pile:
+    name: Pile complète Docker et ELK
+    needs: regles
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lance le projet comme un utilisateur
+        run: |
+          mkdir -p /tmp/resultats
+          set -o pipefail
+          make tout 2>&1 | tee /tmp/resultats/execution.log
+      - name: Vérifie le temps réel et les fiches
+        run: |
+          set -o pipefail
+          sleep 60
+          {
+            make etat
+            curl -s localhost:9200/edusmart-tempsreel-*/_count
+            echo
+            curl -s "localhost:9200/etudiants-360/_search?size=1&sort=nb_sources:desc&pretty"
+          } | tee /tmp/resultats/etat.txt
+          test "$(curl -s 'localhost:9200/edusmart-tempsreel-*/_count' | python3 -c 'import json,sys; print(json.load(sys.stdin)["count"])')" -gt 50
+      - name: Photographie les tableaux de bord
+        run: |
+          pip install -q playwright && playwright install --with-deps chromium > /dev/null
+          python3 tests/captures.py /tmp/resultats 2>&1 | tee /tmp/resultats/captures.txt; exit ${PIPESTATUS[0]}
+      - name: Journaux des conteneurs
+        if: always()
+        run: docker compose --profile elk --profile direct logs --tail 150 logstash kibana filebeat generateur modele mysql > /tmp/resultats/conteneurs.log 2>&1 || true
+      - name: Dépose les résultats dans la branche « resultats »
+        if: always()
+        run: |
+          cd /tmp/resultats && git init -q -b resultats
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Résultats du test ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" resultats

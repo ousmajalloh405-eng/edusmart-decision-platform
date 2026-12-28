@@ -1,0 +1,12 @@
+{
+  "description": "Ajoute à chaque fiche étudiant des signaux à examiner. Ils aident un enseignant, ils ne décident rien.",
+  "processors": [
+    {
+      "script": {
+        "lang": "painless",
+        "source": "def s = []; def n = ctx.notes; if (n != null && n.moyenne_pct != null && n.moyenne_pct < params.moyenne) { s.add('moyenne_basse'); } def p = ctx.parcours; if (p != null && p.progression != null && p.progression < params.progression) { s.add('progression_faible'); } def c = ctx.connexions; if (c == null || c.minutes == null || c.minutes < params.minutes) { s.add('peu_de_connexions'); } ctx.signaux = s; ctx.nb_signaux = s.size(); ctx.a_examiner = s.size() >= 2;",
+        "params": { "moyenne": 40, "progression": 30, "minutes": 60 }
+      }
+    }
+  ]
+}

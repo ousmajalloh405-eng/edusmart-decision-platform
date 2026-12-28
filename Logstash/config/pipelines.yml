@@ -1,0 +1,8 @@
+# Deux pipelines séparés : un problème sur l'un ne bloque pas l'autre.
+- pipeline.id: batch
+  path.config: /usr/share/logstash/pipeline/batch.conf
+  pipeline.workers: 2
+  pipeline.batch.size: 500
+- pipeline.id: temps_reel
+  path.config: /usr/share/logstash/pipeline/temps_reel.conf
+  pipeline.workers: 1

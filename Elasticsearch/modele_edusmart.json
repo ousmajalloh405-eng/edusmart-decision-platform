@@ -1,0 +1,42 @@
+{
+  "index_patterns": ["edusmart-*"],
+  "priority": 200,
+  "template": {
+    "settings": { "number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "5s" },
+    "mappings": {
+      "dynamic_templates": [
+        { "textes": { "match_mapping_type": "string", "mapping": { "type": "keyword", "ignore_above": 512 } } }
+      ],
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "source": { "type": "keyword" },
+        "entite": { "type": "keyword" },
+        "qualite": { "type": "keyword" },
+        "anomalies": { "type": "keyword" },
+        "corrections": { "type": "keyword" },
+        "nb_anomalies": { "type": "integer" },
+        "etudiant": { "type": "keyword" },
+        "enseignant": { "type": "keyword" },
+        "ip": { "type": "ip" },
+        "titre": { "type": "text", "analyzer": "french", "fields": { "brut": { "type": "keyword" } } },
+        "motif": { "type": "text", "analyzer": "french" },
+        "date_naissance": { "type": "date" },
+        "montant": { "type": "double" },
+        "score": { "type": "double" },
+        "score_max": { "type": "double" },
+        "score_pct": { "type": "double" },
+        "progression": { "type": "double" },
+        "salaire_base": { "type": "double" },
+        "primes": { "type": "double" },
+        "retenues": { "type": "double" },
+        "salaire_net": { "type": "double" },
+        "budget_annuel": { "type": "double" },
+        "cout_total": { "type": "double" },
+        "reduction": { "type": "double" },
+        "duree_minutes": { "type": "long" },
+        "duree_secondes": { "type": "long" },
+        "brut": { "type": "flattened" }
+      }
+    }
+  }
+}
