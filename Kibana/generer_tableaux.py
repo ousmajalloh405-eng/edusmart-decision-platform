@@ -7,7 +7,16 @@ import json
 import os
 
 objets = []
-PALETTE = "#1565C0"
+BLEU = "#1565C0"
+QUALITES = {"valide": "#2E7D32", "corrigee": "#64B5F6", "signalee": "#F9A825", "rejetee": "#C62828"}
+
+
+def couleurs_qualite():
+    """La même couleur pour la même qualité sur tous les graphiques."""
+    return {"assignments": [{"rule": {"type": "matchExactly", "values": [nom]}, "touched": True,
+                             "color": {"type": "colorCode", "colorCode": code}} for nom, code in QUALITES.items()],
+            "specialAssignments": [{"rule": {"type": "other"}, "color": {"type": "loop"}, "touched": False}],
+            "paletteId": "eui_amsterdam_color_blind", "colorMode": {"type": "categorical"}}
 
 
 def vue(ident, motif, temps, nom):
@@ -50,11 +59,13 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
     colonnes = {f"x{i}": a for i, a in enumerate(axes)} | {f"m{i}": m for i, m in enumerate(mesures)}
     acces_m = [f"m{i}" for i in range(len(mesures))]
     if genre == "metric":
-        type_, visu = "lnsMetric", {"layerId": "c1", "layerType": "data", "metricAccessor": "m0", "color": PALETTE}
+        type_, visu = "lnsMetric", {"layerId": "c1", "layerType": "data", "metricAccessor": "m0"}
     elif genre == "anneau":
         type_, visu = "lnsPie", {"shape": "donut", "layers": [{
             "layerId": "c1", "layerType": "data", "primaryGroups": ["x0"], "metrics": ["m0"],
             "numberDisplay": "percent", "categoryDisplay": "default", "legendDisplay": "default", "nestedLegend": False}]}
+        if axes[0]["sourceField"] == "qualite":
+            visu["layers"][0]["colorMapping"] = couleurs_qualite()
     elif genre == "table":
         type_, visu = "lnsDatatable", {"layerId": "c1", "layerType": "data", "columns": [{"columnId": c} for c in colonnes]}
     else:
@@ -63,6 +74,10 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
                   "position": "top", "showGridlines": False}
         if len(axes) > 1:
             couche["splitAccessor"] = "x1"
+            if axes[1]["sourceField"] == "qualite":
+                couche["colorMapping"] = couleurs_qualite()
+        else:
+            couche["yConfig"] = [{"forAccessor": "m0", "color": BLEU}]
         type_, visu = "lnsXY", {
             "legend": {"isVisible": len(axes) > 1 or len(mesures) > 1, "position": "right"}, "valueLabels": "hide",
             "fittingFunction": "None", "preferredSeriesType": forme, "layers": [couche],
@@ -78,15 +93,21 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
 
 
 def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None):
-    """panneaux : liste de (id de visualisation, largeur sur 48, hauteur). Placement de gauche à droite."""
+    """panneaux : liste de (visualisation, largeur sur 48, hauteur[, début, fin]). Placement de gauche à droite."""
     x = y = haut = 0
     sortie, references = [], []
-    for n, (visu, largeur, hauteur) in enumerate(panneaux):
+    chiffres = {o["id"] for o in objets if o["attributes"].get("visualizationType") == "lnsMetric"}
+    for n, (visu, largeur, hauteur, *periode) in enumerate(panneaux):
         if x + largeur > 48:
             x, y, haut = 0, y + haut, 0
         p = f"p{n}"
+        config = {"enhancements": {}}
+        if visu in chiffres:
+            config["hidePanelTitles"] = True  # le chiffre porte déjà son libellé
+        if periode:  # période propre à ce graphique
+            config["timeRange"] = {"from": periode[0], "to": periode[1]}
         sortie.append({"type": "lens", "panelIndex": p, "gridData": {"x": x, "y": y, "w": largeur, "h": hauteur, "i": p},
-                       "embeddableConfig": {"enhancements": {}}, "panelRefName": f"panel_{p}"})
+                       "embeddableConfig": config, "panelRefName": f"panel_{p}"})
         references.append({"type": "lens", "id": visu, "name": f"{p}:panel_{p}"})
         x, haut = x + largeur, max(haut, hauteur)
     attributs = {"title": titre, "description": description, "panelsJSON": json.dumps(sortie),
@@ -119,13 +140,12 @@ tableau("edusmart-qualite", "EduSmart 1 - Qualité des données",
             (lens("q8", "Corrections automatiques", T, "barres", [nombre("Lignes")], [termes("Correction", "corrections", 15)], BATCH), 24, 14),
             (lens("q9", "Détail par entité", T, "table", [nombre("Lignes")],
                   [termes("Source", "source", 10), termes("Entité", "entite", 30), termes("Qualité", "qualite", 4)], BATCH), 48, 16),
-        ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
+        ], "1950-01-01T00:00:00.000Z", "2050-01-01T00:00:00.000Z")
 
 INS, PAI = 'entite : "inscriptions" and not qualite : "rejetee"', 'entite : "paiements" and not qualite : "rejetee"'
 tableau("edusmart-pilotage", "EduSmart 2 - Pilotage",
         "Activité académique, pédagogique, financière et RH, calculée sans les lignes rejetées.", [
-            (lens("p1", "Étudiants", T, "metric", [mesure("Étudiants inscrits au fichier", "unique_count", "matricule")],
-                  requete='entite : "etudiants"'), 12, 6),
+            (lens("p1", "Étudiants", T, "metric", [nombre("Étudiants au fichier")], requete='entite : "etudiants"'), 12, 6),
             (lens("p2", "Inscriptions", T, "metric", [nombre("Inscriptions exploitables")], requete=INS), 12, 6),
             (lens("p3", "Encaissements validés", T, "metric", [mesure("FCFA encaissés (statut VALIDE)", "sum", "montant", 1)],
                   requete=f'{PAI} and statut : "VALIDE"'), 12, 6),
@@ -138,10 +158,11 @@ tableau("edusmart-pilotage", "EduSmart 2 - Pilotage",
             (lens("p8", "Score moyen par catégorie de module (%)", T, "barres", [mesure("Score moyen", "average", "score_pct", 2)],
                   [termes("Catégorie", "categorie")], 'entite : "notes" and not qualite : "rejetee"'), 24, 12),
             (lens("p9", "Connexions à la plateforme par mois et par appareil", T, "barres_v", [nombre("Connexions")],
-                  [temps("Mois", "1M"), termes("Appareil", "appareil", 3)], 'entite : "temps_connexion"'), 24, 14),
+                  [temps("Mois", "1M"), termes("Appareil", "appareil", 3)], 'entite : "temps_connexion"'), 24, 14,
+             "2025-07-01T00:00:00.000Z", "2026-08-31T00:00:00.000Z"),
             (lens("p10", "Masse salariale nette par année (FCFA)", T, "barres_v", [mesure("Salaires nets", "sum", "salaire_net", 1)],
                   [temps("Année", "1y")], 'entite : "salaires" and not qualite : "rejetee"'), 24, 14),
-        ], "2002-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
+        ], "1975-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
 
 tableau("edusmart-direct", "EduSmart 3 - Temps réel",
         "Événements produits en ce moment, transportés par Filebeat puis Logstash.", [

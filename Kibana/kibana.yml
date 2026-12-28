@@ -1,0 +1,9 @@
+server.host: "0.0.0.0"
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+i18n.locale: "fr-FR"
+uiSettings.overrides:
+  "format:defaultLocale": "fr"
+# Usage local : pas d'envoi de statistiques ni de rappel sur la sécurité désactivée
+telemetry.optIn: false
+telemetry.banner: false
+security.showInsecureClusterWarning: false
