@@ -19,9 +19,16 @@ def couleurs_qualite():
             "paletteId": "eui_amsterdam_color_blind", "colorMode": {"type": "categorical"}}
 
 
+# Noms lisibles des champs dans les listes de Kibana
+LIBELLES = {"etudiant": "Étudiant", "action": "Action", "code_cours": "Cours", "ville": "Ville", "score": "Note",
+            "score_max": "Note maximale", "score_pct": "Note (%)", "valide": "Réussi", "categorie": "Matière", "niveau": "Niveau"}
+
+
 def vue(ident, motif, temps, nom):
+    libelles = json.dumps({c: {"customLabel": n} for c, n in LIBELLES.items()}, ensure_ascii=False)
     objets.append({"type": "index-pattern", "id": ident, "typeMigrationVersion": "8.0.0", "coreMigrationVersion": "8.8.0",
-                   "attributes": {"title": motif, "name": nom, "timeFieldName": temps, "allowNoIndex": True}, "references": []})
+                   "attributes": {"title": motif, "name": nom, "timeFieldName": temps, "allowNoIndex": True,
+                                  "fieldAttrs": libelles}, "references": []})
 
 
 def nombre(titre):
@@ -93,14 +100,13 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
     return ident
 
 
-def journal(ident, titre, donnees, colonnes, requete, noms):
-    """Liste des lignes une par une, la plus récente en premier. noms : titres lisibles des colonnes."""
+def journal(ident, titre, donnees, colonnes, requete):
+    """Liste des lignes une par une, la plus récente en premier."""
     source = {"query": {"language": "kuery", "query": requete}, "filter": [],
               "indexRefName": "kibanaSavedObjectMeta.searchSourceJSON.index"}
-    reglages = {c: {"display": n} for c, n in noms.items()}
     objets.append({"type": "search", "id": ident, "typeMigrationVersion": "10.5.0", "coreMigrationVersion": "8.8.0",
                    "attributes": {"title": titre, "description": "", "columns": colonnes, "sort": [["@timestamp", "desc"]],
-                                  "grid": {"columns": reglages}, "hideChart": True, "isTextBasedQuery": False,
+                                  "grid": {}, "hideChart": True, "isTextBasedQuery": False,
                                   "timeRestore": False, "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps(source)}},
                    "references": [{"type": "index-pattern", "id": donnees, "name": source["indexRefName"]}]})
     return ident
@@ -257,15 +263,13 @@ tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
             (lens("b4", "Note moyenne", D, "metric", [mesure("Note moyenne sur 20 (15 min)", "average", "score", 2)],
                   requete=f"{FINI_QUIZ} and score <= 20"), 12, 6, *DIRECT),
             (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "code_cours", "score", "ville"],
-                     "etudiant : *", {"etudiant": "Étudiant", "action": "Action", "code_cours": "Cours", "score": "Note sur 20",
-                                      "ville": "Ville"}), 48, 16, *DIRECT),
+                     "etudiant : *"), 48, 16, *DIRECT),
             (lens("b6", "Bilan de chaque étudiant", F, "table", [
                 mesure("Quiz passés", "sum", "notes.nombre", 1), mesure("Note moyenne (%)", "average", "notes.moyenne_pct", 2),
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Connexions", "sum", "connexions.nombre", 1),
                 mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)]), 48, 14),
             (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct", "valide"],
-                     PASSAGES, {"etudiant": "Étudiant", "categorie": "Matière", "niveau": "Niveau", "score": "Note",
-                                "score_max": "Note maximale", "score_pct": "Note (%)", "valide": "Réussi"}), 48, 16),
+                     PASSAGES), 48, 16),
         ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z", 30000, ("Choisir un étudiant", "etudiant", T))
 
 if __name__ == "__main__":
