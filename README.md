@@ -68,12 +68,13 @@ Si Elasticsearch s'arrête tout seul, la cause la plus fréquente est `vm.max_ma
 
 | Tableau | Question |
 | --- | --- |
-| 0 - Vue du directeur | Qui se connecte, qui termine un cours ou un quiz, avec quelle note ? Un menu suit un seul étudiant |
+| 0 - Vue du directeur | Qui vient de se connecter, de payer, de finir un quiz, un devoir, un cours ou un module ? Qui repart sans rien faire ? |
 | 1 - Qualité des données | Quelles données peut-on croire, et que faut-il corriger à la source ? |
 | 2 - Pilotage | Combien d'inscriptions, d'encaissements, quels résultats ? |
 | 3 - Temps réel | Que se passe-t-il en ce moment ? |
 | 4 - Fiches étudiants | Quels dossiers un enseignant devrait-il regarder ? |
 | 5 - Cours, quiz et connexions | Quels cours et quiz existent, et qui se connecte ? |
+| 6 - Les 5 sources | Que contient chaque source, expliqué simplement ? |
 
 ![Vue du directeur](docs/captures/directeur.png)
 ![Suivi d'un seul étudiant](docs/captures/suivi.png)

@@ -25,6 +25,9 @@ PHRASES = {
     "source": {"postgresql": "PostgreSQL (scolarité)", "mysql": "MySQL (cours et notes)", "mongodb": "MongoDB (mobile)",
                "csv": "CSV (RH)", "redis": "Redis (sessions)", "tempsreel": "Temps réel"},
     "famille": {"connexion": "Connexion", "apprentissage": "Cours et vidéos", "quiz": "Quiz", "paiement": "Paiement", "autre": "Autre"},
+    "statut": {"VALIDE": "Validé", "REFUSE": "Refusé", "ECHEC": "Échoué", "INCONNU": "Inconnu", "PUBLIE": "Publié",
+               "BROUILLON": "Brouillon", "ARCHIVE": "Archivé"},
+    "sexe": {"M": "Hommes", "F": "Femmes"},
     "signaux": {"peu_de_connexions": "Se connecte peu", "progression_faible": "Avance lentement", "moyenne_basse": "Moyenne basse"},
     "anomalies": {
         "score_superieur_max": "Note au-dessus du maximum", "tentative_invalide": "Numéro de tentative faux",
@@ -57,8 +60,9 @@ def vue(ident, motif, temps, nom):
     formats = {c: {"id": "static_lookup", "params": {"lookupEntries": [{"key": k, "value": v} for k, v in t.items()]}}
                for c, t in PHRASES.items()}
     formats["@timestamp"] = {"id": "date", "params": {"pattern": "DD/MM/YYYY HH:mm:ss"}}
+    champ_temps = {"timeFieldName": temps} if temps else {}
     objets.append({"type": "index-pattern", "id": ident, "typeMigrationVersion": "8.0.0", "coreMigrationVersion": "8.8.0",
-                   "attributes": {"title": motif, "name": nom, "timeFieldName": temps, "allowNoIndex": True,
+                   "attributes": {"title": motif, "name": nom, **champ_temps, "allowNoIndex": True,
                                   "fieldAttrs": libelles, "fieldFormatMap": json.dumps(formats, ensure_ascii=False)}, "references": []})
 
 
@@ -169,6 +173,15 @@ def journal(ident, titre, donnees, colonnes, requete):
     return ident
 
 
+def texte(ident, markdown, y, hauteur):
+    """Un encart de texte sur toute la largeur."""
+    return {"type": "visualization", "panelIndex": ident, "gridData": {"x": 0, "y": y, "w": 48, "h": hauteur, "i": ident},
+            "embeddableConfig": {"hidePanelTitles": True, "enhancements": {}, "savedVis": {
+                "title": "", "description": "", "type": "markdown", "uiState": {},
+                "params": {"markdown": markdown, "fontSize": 12, "openLinksInNewTab": False},
+                "data": {"aggs": [], "searchSource": {"query": {"query": "", "language": "kuery"}, "filter": []}}}}}
+
+
 def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, choix=None):
     """choix : (titre, champ, vue de données) d'un menu qui filtre tout le tableau.
     panneaux : liste de (visualisation, largeur sur 48, hauteur[, début, fin]). Placement de gauche à droite."""
@@ -178,16 +191,16 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, ch
     chiffres = {o["id"] for o in objets if o["attributes"].get("visualizationType") == "lnsMetric"}
     liens = " · ".join(f"**{t}**" if i == ident else f"[{t}](#/view/{i})" for i, t in MENU.items())
     bandeau = f"## {titre.split(' - ')[-1]}\n{description}\n\n{liens}"
-    sortie.append({"type": "visualization", "panelIndex": "menu", "gridData": {"x": 0, "y": 0, "w": 48, "h": 6, "i": "menu"},
-                   "embeddableConfig": {"hidePanelTitles": True, "enhancements": {}, "savedVis": {
-                       "title": "", "description": "", "type": "markdown", "uiState": {},
-                       "params": {"markdown": bandeau, "fontSize": 12, "openLinksInNewTab": False},
-                       "data": {"aggs": [], "searchSource": {"query": {"query": "", "language": "kuery"}, "filter": []}}}}})
+    sortie.append(texte("menu", bandeau, 0, 6))
     y = 6
     for n, (visu, largeur, hauteur, *periode) in enumerate(panneaux):
         if x + largeur > 48:
             x, y, haut = 0, y + haut, 0
         p = f"p{n}"
+        if visu.startswith("#"):  # un titre de partie, pas une visualisation
+            sortie.append(texte(p, visu, y, hauteur))
+            x, haut = 48, hauteur
+            continue
         config = {"enhancements": {}}
         if visu in chiffres:
             config["hidePanelTitles"] = True  # le chiffre porte déjà son libellé
@@ -216,7 +229,8 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, ch
 
 
 MENU = {"edusmart-directeur": "Directeur", "edusmart-qualite": "Qualité", "edusmart-pilotage": "Pilotage",
-        "edusmart-direct": "Temps réel", "edusmart-fiches": "Fiches étudiants", "edusmart-cours": "Cours et quiz"}
+        "edusmart-direct": "Temps réel", "edusmart-fiches": "Fiches étudiants", "edusmart-cours": "Cours et quiz",
+        "edusmart-sources": "Les 5 sources"}
 # Fonds clairs des grands chiffres : le texte reste noir et lisible
 CIEL, VERT, AMBRE, ROSE = "#cce3fd", "#d3f2d8", "#fdebc2", "#fbd5d5"
 NOTE = [("#fbd5d5", 0), ("#fdebc2", 40), ("#d3f2d8", 50)]
@@ -224,6 +238,9 @@ T, D, F = "edusmart-tout", "edusmart-direct", "edusmart-fiches"
 vue(T, "edusmart-*", "@timestamp", "EduSmart - toutes les sources")
 vue(D, "edusmart-tempsreel-*", "@timestamp", "EduSmart - temps réel")
 vue(F, "etudiants-360", "derniere_activite", "EduSmart - fiches étudiants")
+# Sans champ de date : le menu du directeur propose tous les étudiants, même absents depuis longtemps
+ANNUAIRE = "edusmart-annuaire"
+vue(ANNUAIRE, "etudiants-360", None, "EduSmart - annuaire des étudiants")
 
 BATCH = 'not source : "tempsreel"'
 tableau("edusmart-qualite", "EduSmart 1 - Qualité des données",
@@ -363,7 +380,55 @@ tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
                 seuils={"m1": NOTE}), 48, 14, *TOUT),
             (journal("b7", "Toutes les notes aux quiz", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct"],
                      PASSAGES), 48, 14, *TOUT),
-        ], "now-15m", "now", 10000, ("Choisir un étudiant", "etudiant", T))
+        ], "now-15m", "now", 10000, ("Choisir un étudiant", "etudiant", ANNUAIRE))
+
+def source(base, entite):
+    return f'source : "{base}" and entite : "{entite}" and not qualite : "rejetee"'
+
+
+def compte(ident, titre, requete, teinte, icone):
+    return lens(ident, titre, T, "metric", [nombre(titre)], requete=requete, teinte=teinte, icone=icone), 16, 5
+
+
+tableau("edusmart-sources", "EduSmart 6 - Les 5 sources",
+        "Ce que contient chaque source, expliqué simplement. Les lignes rejetées ne sont pas comptées.", [
+            ("### 1. PostgreSQL, la scolarité\nQui est inscrit, dans quelle filière, et qui a payé.", 48, 4),
+            compte("s1", "Étudiants au fichier", source("postgresql", "etudiants"), CIEL, "users"),
+            compte("s2", "Inscriptions", source("postgresql", "inscriptions"), CIEL, "document"),
+            compte("s3", "Paiements", source("postgresql", "paiements"), VERT, "currency"),
+            (lens("s4", "Hommes et femmes", T, "anneau", [nombre("Étudiants")], [termes("Sexe", "sexe", 2)], source("postgresql", "etudiants")), 16, 11),
+            ("p5", 16, 11),
+            (lens("s5", "Que deviennent les paiements ?", T, "barres", [nombre("Paiements")], [termes("Statut", "statut", 6)], source("postgresql", "paiements")), 16, 11),
+
+            ("### 2. MySQL, la plateforme de cours\nLes cours, les quiz, les notes et le temps passé en ligne.", 48, 4),
+            compte("s6", "Cours", COURS, CIEL, "document"),
+            compte("s7", "Quiz", QUIZ, CIEL, "document"),
+            compte("s8", "Notes", PASSAGES, VERT, "starFilled"),
+            ("c5", 24, 12),
+            ("c6", 24, 12),
+
+            ("### 3. Fichiers CSV, les ressources humaines\nLes enseignants, leurs salaires et leurs absences.", 48, 4),
+            compte("s9", "Enseignants", source("csv", "enseignants"), CIEL, "users"),
+            compte("s10", "Bulletins de salaire", source("csv", "salaires"), VERT, "currency"),
+            compte("s11", "Absences", source("csv", "absences"), AMBRE, "flag"),
+            (lens("s12", "Enseignants par grade", T, "barres", [nombre("Enseignants")], [termes("Grade", "grade", 8)], source("csv", "enseignants")), 24, 12),
+            (lens("s13", "Absences justifiées ou non, par année", T, "barres_v", [
+                filtrer(nombre("Justifiées"), "justifiee : true"), filtrer(nombre("Non justifiées"), "justifiee : false")],
+                [temps("Année", "1y")], source("csv", "absences")), 24, 12),
+
+            ("### 4. MongoDB, l'application mobile\nChaque geste de l'étudiant sur son téléphone.", 48, 4),
+            (lens("s14", "Ce que font les étudiants sur mobile", T, "barres", [nombre("Actions")], [termes("Action", "action", 14)], source("mongodb", "events")), 32, 14),
+            (lens("s15", "D'où se connectent-ils ?", T, "anneau", [nombre("Actions")], [termes("Ville", "ville", 5)], source("mongodb", "events")), 16, 14),
+
+            ("### 5. Redis, la mémoire du direct\nQui est en ligne, les meilleurs aux quiz et les messages reçus, au moment de l'export.", 48, 4),
+            compte("s16", "Étudiants en ligne", SESSIONS, CIEL, "online"),
+            compte("s17", "Scores au classement", source("redis", "classements"), VERT, "starFilled"),
+            compte("s18", "Étudiants avec des messages", source("redis", "notifications"), CIEL, "email"),
+            (lens("s19", "Les meilleurs aux quiz", T, "table", [mesure("Meilleure note (%)", "max", "score_pct", 1)],
+                  [termes("Étudiant", "etudiant", 20)], source("redis", "classements")), 16, 12),
+            (lens("s20", "Messages envoyés", T, "barres", [nombre("Étudiants")], [termes("Message", "messages", 6)], source("redis", "notifications")), 16, 12),
+            ("c8", 16, 12),
+        ], "1950-01-01T00:00:00.000Z", "2050-01-01T00:00:00.000Z")
 
 if __name__ == "__main__":
     chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tableaux_de_bord.ndjson")

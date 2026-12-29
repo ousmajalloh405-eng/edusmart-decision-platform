@@ -52,7 +52,7 @@ ACTIONS = { "LOGIN" => "S'est connecté", "LOGOUT" => "S'est déconnecté", "COU
             "PAYMENT_SUCCESS" => "A payé", "PAYMENT_FAILED" => "Paiement échoué",
             "RESOURCE_DOWNLOADED" => "A téléchargé un document", "SEARCH" => "A fait une recherche",
             "MODULE_STARTED" => "A commencé un module", "MODULE_COMPLETED" => "A terminé un module",
-            "ASSIGNMENT_SUBMITTED" => "A rendu un devoir" }.freeze
+            "ASSIGNMENT_SUBMITTED" => "A rendu un devoir", "PROFILE_UPDATED" => "A modifié son profil" }.freeze
 SANS_ACTIVITE = "Est reparti sans rien faire".freeze
 
 def register(params)
