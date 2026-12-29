@@ -21,7 +21,7 @@ def couleurs_qualite():
 
 # Noms lisibles des champs dans les listes de Kibana
 LIBELLES = {"etudiant": "Étudiant", "action": "Action", "code_cours": "Cours", "ville": "Ville", "score": "Note",
-            "score_max": "Note maximale", "score_pct": "Note (%)", "valide": "Réussi", "categorie": "Matière", "niveau": "Niveau"}
+            "score_max": "Note maximale", "score_pct": "Note (%)", "categorie": "Matière", "niveau": "Niveau"}
 
 
 def vue(ident, motif, temps, nom):
@@ -106,7 +106,7 @@ def journal(ident, titre, donnees, colonnes, requete):
               "indexRefName": "kibanaSavedObjectMeta.searchSourceJSON.index"}
     objets.append({"type": "search", "id": ident, "typeMigrationVersion": "10.5.0", "coreMigrationVersion": "8.8.0",
                    "attributes": {"title": titre, "description": "", "columns": colonnes, "sort": [["@timestamp", "desc"]],
-                                  "grid": {}, "hideChart": True, "isTextBasedQuery": False,
+                                  "grid": {}, "hideChart": True, "rowHeight": 1, "isTextBasedQuery": False,
                                   "timeRestore": False, "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps(source)}},
                    "references": [{"type": "index-pattern", "id": donnees, "name": source["indexRefName"]}]})
     return ident
@@ -237,7 +237,8 @@ tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
             (lens("c5", "Cours par catégorie et par type", T, "barres", [nombre("Cours")],
                   [termes("Catégorie", "categorie"), termes("Type", "type_cours", 6)], COURS), 24, 14),
             (lens("c6", "Quiz réussis et échoués par catégorie", T, "barres", [
-                filtrer(nombre("Réussis"), "valide : true"), filtrer(nombre("Échoués"), "valide : false")],
+                # La colonne « valide » de la source contredit souvent la note : on se fie à la note.
+                filtrer(nombre("Réussis (50 % ou plus)"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
                 [termes("Catégorie", "categorie")], PASSAGES), 24, 14),
             (lens("c7", "Étudiants les plus connectés", T, "table", [
                 nombre("Connexions"), mesure("Minutes au total", "sum", "duree_minutes", 1)],
@@ -268,7 +269,7 @@ tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
                 mesure("Quiz passés", "sum", "notes.nombre", 1), mesure("Note moyenne (%)", "average", "notes.moyenne_pct", 2),
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Connexions", "sum", "connexions.nombre", 1),
                 mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)]), 48, 14),
-            (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct", "valide"],
+            (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct"],
                      PASSAGES), 48, 16),
         ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z", 30000, ("Choisir un étudiant", "etudiant", T))
 

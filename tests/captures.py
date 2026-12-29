@@ -15,4 +15,18 @@ with sync_playwright() as p:
         print(nom, "panneaux en erreur :", ko)
         if ko:
             erreurs.append(nom)
+    # Le menu du directeur doit filtrer tout le tableau sur un seul étudiant
+    code = "LMS-006428"
+    page.goto(f"{KB}/app/dashboards#/view/edusmart-directeur?embed=true&show-time-filter=true", timeout=120_000)
+    page.wait_for_timeout(20_000)
+    page.locator('[data-test-subj^="optionsList-control-"]').first.click()
+    page.locator('[data-test-subj="optionsList-control-search-input"]').fill(code)
+    page.locator(f'[data-test-subj="optionsList-control-selection-{code}"]').click(timeout=60_000)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(20_000)
+    page.screenshot(path=f"{DOSSIER}/suivi.png")
+    autres = {t for t in page.locator('[data-test-subj="dshDashboardViewport"], body').last.inner_text().split() if t.startswith("LMS-")} - {code}
+    print("suivi autres étudiants affichés :", len(autres))
+    if autres:
+        erreurs.append("suivi")
 sys.exit(1 if erreurs else 0)
