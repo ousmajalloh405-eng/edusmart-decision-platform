@@ -6,7 +6,7 @@ KB, DOSSIER = "http://localhost:5601", sys.argv[1]
 erreurs = []
 with sync_playwright() as p:
     page = p.chromium.launch().new_page(viewport={"width": 1440, "height": 1400})
-    for nom in ("qualite", "pilotage", "direct", "fiches", "cours"):
+    for nom in ("directeur", "qualite", "pilotage", "direct", "fiches", "cours"):
         page.goto(f"{KB}/app/dashboards#/view/edusmart-{nom}?embed=true&show-time-filter=true", timeout=120_000)
         page.wait_for_selector('[data-test-subj="embeddablePanel"], [data-test-subj="dashboardPanel"]', timeout=120_000)
         page.wait_for_timeout(25_000)

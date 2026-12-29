@@ -68,6 +68,7 @@ Si Elasticsearch s'arrête tout seul, la cause la plus fréquente est `vm.max_ma
 
 | Tableau | Question |
 | --- | --- |
+| 0 - Vue du directeur | Qui se connecte, qui termine un cours ou un quiz, avec quelle note ? Un menu suit un seul étudiant |
 | 1 - Qualité des données | Quelles données peut-on croire, et que faut-il corriger à la source ? |
 | 2 - Pilotage | Combien d'inscriptions, d'encaissements, quels résultats ? |
 | 3 - Temps réel | Que se passe-t-il en ce moment ? |

@@ -86,6 +86,9 @@ EVT = { "event_type" => "LOGIN", "timestamp" => "2026-07-05T08:30:00", "student_
 h, = passer("events", EVT)
 verifier("événement", [h["ville"], h["systeme"], h["version_app"], h["ip"], h["duree_secondes"], h["anomalies"]],
          ["Dakar", "Android", "2.4.0", nil, nil, %w[duree_negative ip_invalide]])
+verifier("action lisible", h["action"], "S'est connecté")
+h, = passer("events", EVT.merge("event_type" => "QUIZ_SUBMITTED", "metadata" => { "score" => 15 }))
+verifier("quiz terminé", [h["action"], h["score"], h["score_pct"]], ["A terminé un quiz", 15.0, 75.0])
 h, = passer("events", EVT.reject { |c, _| c == "student_code" })
 verifier("sans étudiant", h["anomalies"].include?("etudiant_non_identifie"), true)
 

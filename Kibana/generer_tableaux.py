@@ -67,7 +67,8 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
         if axes[0]["sourceField"] == "qualite":
             visu["layers"][0]["colorMapping"] = couleurs_qualite()
     elif genre == "table":
-        type_, visu = "lnsDatatable", {"layerId": "c1", "layerType": "data", "columns": [{"columnId": c} for c in colonnes]}
+        type_, visu = "lnsDatatable", {"layerId": "c1", "layerType": "data", "columns": [
+            {"columnId": c, "width": 260} if c == "x0" and axes[0]["sourceField"] == "titre.brut" else {"columnId": c} for c in colonnes]}
     else:
         forme = {"barres": "bar_horizontal_stacked", "barres_v": "bar_stacked", "courbe": "line", "aires": "area_stacked"}[genre]
         couche = {"layerId": "c1", "layerType": "data", "accessors": acces_m, "xAccessor": "x0", "seriesType": forme,
@@ -92,10 +93,25 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
     return ident
 
 
-def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None):
-    """panneaux : liste de (visualisation, largeur sur 48, hauteur[, début, fin]). Placement de gauche à droite."""
+def journal(ident, titre, donnees, colonnes, requete, noms):
+    """Liste des lignes une par une, la plus récente en premier. noms : titres lisibles des colonnes."""
+    source = {"query": {"language": "kuery", "query": requete}, "filter": [],
+              "indexRefName": "kibanaSavedObjectMeta.searchSourceJSON.index"}
+    reglages = {c: {"display": n} for c, n in noms.items()}
+    objets.append({"type": "search", "id": ident, "typeMigrationVersion": "10.5.0", "coreMigrationVersion": "8.8.0",
+                   "attributes": {"title": titre, "description": "", "columns": colonnes, "sort": [["@timestamp", "desc"]],
+                                  "grid": {"columns": reglages}, "hideChart": True, "isTextBasedQuery": False,
+                                  "timeRestore": False, "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps(source)}},
+                   "references": [{"type": "index-pattern", "id": donnees, "name": source["indexRefName"]}]})
+    return ident
+
+
+def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, choix=None):
+    """choix : (titre, champ, vue de données) d'un menu qui filtre tout le tableau.
+    panneaux : liste de (visualisation, largeur sur 48, hauteur[, début, fin]). Placement de gauche à droite."""
     x = y = haut = 0
     sortie, references = [], []
+    genres = {o["id"]: o["type"] for o in objets}
     chiffres = {o["id"] for o in objets if o["attributes"].get("visualizationType") == "lnsMetric"}
     for n, (visu, largeur, hauteur, *periode) in enumerate(panneaux):
         if x + largeur > 48:
@@ -106,16 +122,24 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None):
             config["hidePanelTitles"] = True  # le chiffre porte déjà son libellé
         if periode:  # période propre à ce graphique
             config["timeRange"] = {"from": periode[0], "to": periode[1]}
-        sortie.append({"type": "lens", "panelIndex": p, "gridData": {"x": x, "y": y, "w": largeur, "h": hauteur, "i": p},
+        sortie.append({"type": genres[visu], "panelIndex": p, "gridData": {"x": x, "y": y, "w": largeur, "h": hauteur, "i": p},
                        "embeddableConfig": config, "panelRefName": f"panel_{p}"})
-        references.append({"type": "lens", "id": visu, "name": f"{p}:panel_{p}"})
+        references.append({"type": genres[visu], "id": visu, "name": f"{p}:panel_{p}"})
         x, haut = x + largeur, max(haut, hauteur)
     attributs = {"title": titre, "description": description, "panelsJSON": json.dumps(sortie),
                  "optionsJSON": json.dumps({"useMargins": True, "syncColors": True, "hidePanelTitles": False}),
                  "timeRestore": True, "timeFrom": debut, "timeTo": fin,
                  "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps({"query": {"query": "", "language": "kuery"}, "filter": []})}}
-    if rafraichir:
-        attributs["refreshInterval"] = {"pause": False, "value": rafraichir}
+    attributs["refreshInterval"] = {"pause": not rafraichir, "value": rafraichir or 60000}
+    if choix:
+        nom, champ, vue_ = choix
+        attributs["controlGroupInput"] = {
+            "controlStyle": "oneLine", "chainingSystem": "HIERARCHICAL", "showApplySelections": False,
+            "ignoreParentSettingsJSON": json.dumps({"ignoreFilters": False, "ignoreQuery": False, "ignoreTimerange": False, "ignoreValidations": False}),
+            "panelsJSON": json.dumps({"choix": {"type": "optionsListControl", "order": 0, "grow": True, "width": "large", "explicitInput": {
+                "id": "choix", "fieldName": champ, "title": nom, "selectedOptions": [], "searchTechnique": "wildcard",
+                "sort": {"by": "_key", "direction": "asc"}}}})}
+        references.append({"type": "index-pattern", "id": vue_, "name": "controlGroup_choix:optionsListDataView"})
     objets.append({"type": "dashboard", "id": ident, "typeMigrationVersion": "10.2.0", "coreMigrationVersion": "8.8.0",
                    "attributes": attributs, "references": references})
 
@@ -216,11 +240,33 @@ tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
                   [termes("Appareil", "appareil", 5)], SESSIONS), 24, 14),
             (lens("c9", "Liste des cours", T, "table", [mesure("Durée (minutes)", "max", "duree_minutes", 1)],
                   [termes("Titre", "titre.brut", 100), termes("Catégorie", "categorie", 1), termes("Type", "type_cours", 1),
-                   termes("Statut", "statut", 1)], COURS), 24, 16),
+                   termes("Statut", "statut", 1)], COURS), 30, 16),
             (lens("c10", "Liste des quiz", T, "table", [
                 mesure("Questions", "max", "nb_questions", 1), mesure("Durée (minutes)", "max", "duree_minutes", 1)],
-                [termes("Titre", "titre.brut", 100)], QUIZ), 24, 16),
+                [termes("Titre", "titre.brut", 100)], QUIZ), 18, 16),
         ], "1950-01-01T00:00:00.000Z", "2050-01-01T00:00:00.000Z")
+
+DIRECT = ("now-15m", "now")
+FINI_QUIZ, FINI_COURS = 'type_evenement : "QUIZ_SUBMITTED"', 'type_evenement : "COURSE_COMPLETED"'
+tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
+        "Qui se connecte, qui termine un cours ou un quiz, et avec quelle note. Le menu du haut suit un seul étudiant.", [
+            (lens("b1", "Connectés", D, "metric", [mesure("Étudiants connectés (15 min)", "unique_count", "etudiant")],
+                  requete='type_evenement : "LOGIN"'), 12, 6, *DIRECT),
+            (lens("b2", "Cours terminés", D, "metric", [nombre("Cours terminés (15 min)")], requete=FINI_COURS), 12, 6, *DIRECT),
+            (lens("b3", "Quiz terminés", D, "metric", [nombre("Quiz terminés (15 min)")], requete=FINI_QUIZ), 12, 6, *DIRECT),
+            (lens("b4", "Note moyenne", D, "metric", [mesure("Note moyenne sur 20 (15 min)", "average", "score", 2)],
+                  requete=f"{FINI_QUIZ} and score <= 20"), 12, 6, *DIRECT),
+            (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "code_cours", "score", "ville"],
+                     "etudiant : *", {"etudiant": "Étudiant", "action": "Action", "code_cours": "Cours", "score": "Note sur 20",
+                                      "ville": "Ville"}), 48, 16, *DIRECT),
+            (lens("b6", "Bilan de chaque étudiant", F, "table", [
+                mesure("Quiz passés", "sum", "notes.nombre", 1), mesure("Note moyenne (%)", "average", "notes.moyenne_pct", 2),
+                mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Connexions", "sum", "connexions.nombre", 1),
+                mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)]), 48, 14),
+            (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct", "valide"],
+                     PASSAGES, {"etudiant": "Étudiant", "categorie": "Matière", "niveau": "Niveau", "score": "Note",
+                                "score_max": "Note maximale", "score_pct": "Note (%)", "valide": "Réussi"}), 48, 16),
+        ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z", 30000, ("Choisir un étudiant", "etudiant", T))
 
 if __name__ == "__main__":
     chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tableaux_de_bord.ndjson")

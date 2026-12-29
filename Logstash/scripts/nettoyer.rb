@@ -43,6 +43,13 @@ OUI_NON = { "oui" => true, "yes" => true, "1" => true, "true" => true,
             "non" => false, "no" => false, "0" => false, "false" => false }.freeze
 FAMILLES = { "LOGIN" => "connexion", "LOGOUT" => "connexion", "QUIZ" => "quiz", "PAYMENT" => "paiement",
              "COURSE" => "apprentissage", "VIDEO" => "apprentissage", "RESOURCE" => "apprentissage" }.freeze
+# Le même événement, dit avec les mots du directeur
+ACTIONS = { "LOGIN" => "S'est connecté", "LOGOUT" => "S'est déconnecté", "COURSE_OPENED" => "A ouvert un cours",
+            "COURSE_COMPLETED" => "A terminé un cours", "VIDEO_STARTED" => "A commencé une vidéo",
+            "VIDEO_FINISHED" => "A terminé une vidéo", "QUIZ_STARTED" => "A commencé un quiz",
+            "QUIZ_SUBMITTED" => "A terminé un quiz", "PAYMENT_STARTED" => "A commencé un paiement",
+            "PAYMENT_SUCCESS" => "A payé", "PAYMENT_FAILED" => "Paiement échoué",
+            "RESOURCE_DOWNLOADED" => "A téléchargé un document", "SEARCH" => "A fait une recherche" }.freeze
 
 def register(params)
   @reference = Time.parse("#{params['date_reference'] || '2026-07-31'} 23:59:59 UTC")
@@ -362,7 +369,8 @@ def e_events(d)
   type = d["event_type"].to_s.upcase
   anomalies << "type_evenement_manquant" if type.empty?
   score = nombre(meta["score"] || d["score"])
-  [{ "etudiant" => code_lms(d["student_code"]), "type_evenement" => type, "famille" => FAMILLES[type.split("_").first] || "autre",
+  [{ "etudiant" => code_lms(d["student_code"]), "type_evenement" => type, "action" => ACTIONS[type] || type,
+     "famille" => FAMILLES[type.split("_").first] || "autre",
      "session_id" => d["session_id"], "code_module" => d["module_code"], "code_cours" => d["course_code"],
      "code_quiz" => d["quiz_code"], "appareil" => d["device"], "systeme" => harmoniser(SYSTEMES, d["operating_system"], "systeme"),
      "version_app" => version, "ip" => adresse_ip(d["ip_address"]), "ville" => harmoniser(VILLES, d["city"], "ville"),
