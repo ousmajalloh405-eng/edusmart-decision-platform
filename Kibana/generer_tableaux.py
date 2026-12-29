@@ -298,9 +298,9 @@ tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
             (lens("c4", "Sessions ouvertes", T, "metric", [nombre("Sessions ouvertes (export Redis)")], requete=SESSIONS, teinte=AMBRE, icone="online"), 12, 6),
             (lens("c5", "Cours par catégorie et par type", T, "barres", [nombre("Cours")],
                   [termes("Catégorie", "categorie"), termes("Type", "type_cours", 6)], COURS), 24, 14),
-            (lens("c6", "Quiz réussis et échoués par catégorie", T, "barres", [
+            (lens("c6", "Quiz réussis (50 % ou plus) et échoués par matière", T, "barres", [
                 # La colonne « valide » de la source contredit souvent la note : on se fie à la note.
-                filtrer(nombre("Réussis (50 % ou plus)"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
+                filtrer(nombre("Réussis"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
                 [termes("Catégorie", "categorie")], PASSAGES), 24, 14),
             (lens("c7", "Étudiants les plus connectés", T, "table", [
                 nombre("Connexions"), mesure("Minutes au total", "sum", "duree_minutes", 1)],
@@ -328,8 +328,8 @@ tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
             (lens("b8", "Activité minute par minute", D, "aires", [nombre("Actions")], [temps("Heure"), termes("Famille", "famille", 5)]), 30, 12, *DIRECT),
             (lens("b9", "Ce qu'ils font le plus", D, "barres", [nombre("Actions")], [termes("Action", "action", 8)]), 18, 12, *DIRECT),
             (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "detail", "ville"], "etudiant : *"), 48, 14, *DIRECT),
-            (lens("b10", "Quiz réussis et échoués par mois", T, "barres_v", [
-                filtrer(nombre("Réussis (50 % ou plus)"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
+            (lens("b10", "Quiz réussis (50 % ou plus) et échoués par mois", T, "barres_v", [
+                filtrer(nombre("Réussis"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
                 [temps("Mois", "1M")], PASSAGES), 24, 12, "2025-07-01T00:00:00.000Z", "2026-08-01T00:00:00.000Z"),
             (lens("b11", "Répartition des notes (%)", T, "barres_v", [nombre("Passages de quiz")], [tranches("Note (%)", "score_pct")], PASSAGES), 24, 12),
             (lens("b6", "Bilan de chaque étudiant", F, "table", [
