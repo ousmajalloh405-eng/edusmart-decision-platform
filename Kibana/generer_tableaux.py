@@ -77,7 +77,7 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None)
             if axes[1]["sourceField"] == "qualite":
                 couche["colorMapping"] = couleurs_qualite()
         else:
-            couche["yConfig"] = [{"forAccessor": "m0", "color": BLEU}]
+            couche["yConfig"] = [{"forAccessor": m, "color": c} for m, c in zip(acces_m, (BLEU, "#C62828"))]
         type_, visu = "lnsXY", {
             "legend": {"isVisible": len(axes) > 1 or len(mesures) > 1, "position": "right"}, "valueLabels": "hide",
             "fittingFunction": "None", "preferredSeriesType": forme, "layers": [couche],
@@ -175,6 +175,10 @@ tableau("edusmart-direct", "EduSmart 3 - Temps réel",
                   [temps("Heure"), termes("Famille", "famille", 5)]), 48, 14),
             (lens("d6", "Types d'événements", D, "barres", [nombre("Événements")], [termes("Type", "type_evenement", 14)]), 24, 14),
             (lens("d7", "Événements par ville", D, "anneau", [nombre("Événements")], [termes("Ville", "ville", 5)]), 24, 14),
+            (lens("d8", "Qui est actif en ce moment", D, "table", [nombre("Événements")],
+                  [termes("Étudiant", "etudiant", 20), termes("Ville", "ville", 1)]), 24, 14),
+            (lens("d9", "Cours ouverts en ce moment", D, "barres", [nombre("Ouvertures")],
+                  [termes("Cours", "code_cours", 10)], 'type_evenement : "COURSE_OPENED"'), 24, 14),
         ], "now-15m", "now", 5000)
 
 tableau("edusmart-fiches", "EduSmart 4 - Fiches étudiants",
@@ -189,6 +193,34 @@ tableau("edusmart-fiches", "EduSmart 4 - Fiches étudiants",
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Minutes de connexion", "sum", "connexions.minutes", 1)],
                 [termes("Étudiant", "etudiant", 50)], "a_examiner : true"), 24, 14),
         ], "2020-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
+
+COURS, QUIZ = 'entite : "cours" and not qualite : "rejetee"', 'entite : "quiz" and not qualite : "rejetee"'
+PASSAGES = 'entite : "notes" and not qualite : "rejetee"'
+SESSIONS = 'source : "redis" and entite : "sessions" and statut : "ONLINE" and not qualite : "rejetee"'
+CONNEXIONS = 'entite : "temps_connexion" and not qualite : "rejetee"'
+tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
+        "Le catalogue de cours, les passages de quiz et les étudiants qui se connectent à la plateforme.", [
+            (lens("c1", "Cours", T, "metric", [nombre("Cours au catalogue")], requete=COURS), 12, 6),
+            (lens("c2", "Quiz", T, "metric", [nombre("Quiz au catalogue")], requete=QUIZ), 12, 6),
+            (lens("c3", "Passages de quiz", T, "metric", [nombre("Passages de quiz exploitables")], requete=PASSAGES), 12, 6),
+            (lens("c4", "Sessions ouvertes", T, "metric", [nombre("Sessions ouvertes (export Redis)")], requete=SESSIONS), 12, 6),
+            (lens("c5", "Cours par catégorie et par type", T, "barres", [nombre("Cours")],
+                  [termes("Catégorie", "categorie"), termes("Type", "type_cours", 6)], COURS), 24, 14),
+            (lens("c6", "Quiz réussis et échoués par catégorie", T, "barres", [
+                filtrer(nombre("Réussis"), "valide : true"), filtrer(nombre("Échoués"), "valide : false")],
+                [termes("Catégorie", "categorie")], PASSAGES), 24, 14),
+            (lens("c7", "Étudiants les plus connectés", T, "table", [
+                nombre("Connexions"), mesure("Minutes au total", "sum", "duree_minutes", 1)],
+                [termes("Étudiant", "etudiant", 50)], CONNEXIONS), 24, 14),
+            (lens("c8", "Sessions ouvertes par appareil (export Redis)", T, "anneau", [nombre("Sessions")],
+                  [termes("Appareil", "appareil", 5)], SESSIONS), 24, 14),
+            (lens("c9", "Liste des cours", T, "table", [mesure("Durée (minutes)", "max", "duree_minutes", 1)],
+                  [termes("Titre", "titre.brut", 100), termes("Catégorie", "categorie", 1), termes("Type", "type_cours", 1),
+                   termes("Statut", "statut", 1)], COURS), 24, 16),
+            (lens("c10", "Liste des quiz", T, "table", [
+                mesure("Questions", "max", "nb_questions", 1), mesure("Durée (minutes)", "max", "duree_minutes", 1)],
+                [termes("Titre", "titre.brut", 100)], QUIZ), 24, 16),
+        ], "1950-01-01T00:00:00.000Z", "2050-01-01T00:00:00.000Z")
 
 if __name__ == "__main__":
     chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tableaux_de_bord.ndjson")
