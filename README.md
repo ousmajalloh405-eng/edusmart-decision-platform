@@ -78,6 +78,7 @@ Si Elasticsearch s'arrête tout seul, la cause la plus fréquente est `vm.max_ma
 
 ![Vue du directeur](docs/captures/directeur.png)
 ![Suivi d'un seul étudiant](docs/captures/suivi.png)
+![Les 5 sources](docs/captures/sources.png)
 ![Pilotage](docs/captures/pilotage.png)
 ![Temps réel](docs/captures/direct.png)
 ![Fiches étudiants](docs/captures/fiches.png)

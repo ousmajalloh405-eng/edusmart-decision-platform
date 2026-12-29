@@ -414,7 +414,7 @@ tableau("edusmart-sources", "EduSmart 6 - Les 5 sources",
             (lens("s12", "Enseignants par grade", T, "barres", [nombre("Enseignants")], [termes("Grade", "grade", 8)], source("csv", "enseignants")), 24, 12),
             (lens("s13", "Absences justifiées ou non, par année", T, "barres_v", [
                 filtrer(nombre("Justifiées"), "justifiee : true"), filtrer(nombre("Non justifiées"), "justifiee : false")],
-                [temps("Année", "1y")], source("csv", "absences")), 24, 12),
+                [temps("Année", "1y")], source("csv", "absences")), 24, 12, "2015-01-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z"),
 
             ("### 4. MongoDB, l'application mobile\nChaque geste de l'étudiant sur son téléphone.", 48, 4),
             (lens("s14", "Ce que font les étudiants sur mobile", T, "barres", [nombre("Actions")], [termes("Action", "action", 14)], source("mongodb", "events")), 32, 14),
