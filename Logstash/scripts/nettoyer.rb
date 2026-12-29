@@ -42,14 +42,18 @@ SYSTEMES = { "android" => "Android", "ios" => "iOS" }.freeze
 OUI_NON = { "oui" => true, "yes" => true, "1" => true, "true" => true,
             "non" => false, "no" => false, "0" => false, "false" => false }.freeze
 FAMILLES = { "LOGIN" => "connexion", "LOGOUT" => "connexion", "QUIZ" => "quiz", "PAYMENT" => "paiement",
-             "COURSE" => "apprentissage", "VIDEO" => "apprentissage", "RESOURCE" => "apprentissage" }.freeze
+             "COURSE" => "apprentissage", "VIDEO" => "apprentissage", "RESOURCE" => "apprentissage",
+             "MODULE" => "apprentissage", "ASSIGNMENT" => "apprentissage" }.freeze
 # Le même événement, dit avec les mots du directeur
 ACTIONS = { "LOGIN" => "S'est connecté", "LOGOUT" => "S'est déconnecté", "COURSE_OPENED" => "A ouvert un cours",
             "COURSE_COMPLETED" => "A terminé un cours", "VIDEO_STARTED" => "A commencé une vidéo",
             "VIDEO_FINISHED" => "A terminé une vidéo", "QUIZ_STARTED" => "A commencé un quiz",
             "QUIZ_SUBMITTED" => "A terminé un quiz", "PAYMENT_STARTED" => "A commencé un paiement",
             "PAYMENT_SUCCESS" => "A payé", "PAYMENT_FAILED" => "Paiement échoué",
-            "RESOURCE_DOWNLOADED" => "A téléchargé un document", "SEARCH" => "A fait une recherche" }.freeze
+            "RESOURCE_DOWNLOADED" => "A téléchargé un document", "SEARCH" => "A fait une recherche",
+            "MODULE_STARTED" => "A commencé un module", "MODULE_COMPLETED" => "A terminé un module",
+            "ASSIGNMENT_SUBMITTED" => "A rendu un devoir" }.freeze
+SANS_ACTIVITE = "Est reparti sans rien faire".freeze
 
 def register(params)
   @reference = Time.parse("#{params['date_reference'] || '2026-07-31'} 23:59:59 UTC")
@@ -352,9 +356,11 @@ def e_absences(d)
 end
 
 # Ce que l'action concerne, en une phrase courte
-def detail(cours, score, montant)
-  return "Cours #{cours.sub('COURSE-', 'n° ')}" if cours.is_a?(String) && !cours.empty?
+def detail(type, d, score, montant)
+  return "Module n° #{d['module_code'].delete('^0-9').to_i}" if type.start_with?("MODULE") && d["module_code"].is_a?(String)
+  cours = d["course_code"]
   return "Note : #{score.to_i} / 20" if score && score.between?(0, 20)
+  return "Cours #{cours.sub('COURSE-', 'n° ')}" if cours.is_a?(String) && !cours.empty?
   return "#{montant.to_i.to_s.gsub(/(\d)(?=(\d{3})+$)/, '\\1 ')} FCFA" if montant && montant > 0
   "-"
 end
@@ -379,7 +385,7 @@ def e_events(d)
   score = nombre(meta["score"] || d["score"])
   montant = nombre(meta["amount_cfa"])
   [{ "etudiant" => code_lms(d["student_code"]), "type_evenement" => type, "action" => ACTIONS[type] || type,
-     "detail" => detail(d["course_code"], score, montant),
+     "detail" => detail(type, d, score, montant),
      "famille" => FAMILLES[type.split("_").first] || "autre",
      "session_id" => d["session_id"], "code_module" => d["module_code"], "code_cours" => d["course_code"],
      "code_quiz" => d["quiz_code"], "appareil" => d["device"], "systeme" => harmoniser(SYSTEMES, d["operating_system"], "systeme"),
@@ -449,6 +455,23 @@ def traiter(source, entite, ctrl, data)
   [propre, qualite]
 end
 
+# Compte les actions de chaque session en cours, pour repérer un étudiant qui se connecte puis repart
+# sans rien faire. Le pipeline temps réel a un seul fil d'exécution : l'ordre des événements est gardé.
+def suivre_session(propre)
+  @sessions ||= {}
+  session = propre["session_id"]
+  return if session.nil?
+  case propre["type_evenement"]
+  when "LOGIN"
+    @sessions.shift if @sessions.size >= 10_000 # sessions jamais fermées : la plus ancienne sort
+    @sessions[session] = 0
+  when "LOGOUT"
+    propre["action"] = SANS_ACTIVITE if @sessions.delete(session) == 0
+  else
+    @sessions[session] += 1 if @sessions.key?(session)
+  end
+end
+
 def filter(event)
   source, entite, ctrl, data = %w[source entite ctrl data].map { |c| event.get(c) }
   identifiant = event.get("id")
@@ -459,6 +482,7 @@ def filter(event)
   end
   brut = data || { "ligne" => event.get("message").to_s }
   propre, qualite = traiter(source || "inconnue", entite || "inconnue", ctrl, data)
+  suivre_session(propre) if source == "tempsreel"
   event.to_hash.keys.each { |cle| event.remove(cle) unless cle.start_with?("@") }
   event.remove("@version")
   propre.each { |cle, v| event.set(cle, v) }

@@ -62,6 +62,11 @@ def vue(ident, motif, temps, nom):
                                   "fieldAttrs": libelles, "fieldFormatMap": json.dumps(formats, ensure_ascii=False)}, "references": []})
 
 
+def derniere_fois(titre="Heure"):
+    return {"label": titre, "customLabel": True, "dataType": "date", "operationType": "max", "isBucketed": False,
+            "scale": "ratio", "sourceField": "@timestamp", "params": {"emptyAsNull": True}}
+
+
 def nombre(titre):
     return {"label": titre, "customLabel": True, "dataType": "number", "operationType": "count", "isBucketed": False,
             "scale": "ratio", "sourceField": "___records___", "params": {"emptyAsNull": False}}
@@ -98,7 +103,7 @@ def temps(titre="Date", intervalle="auto"):
             "params": {"interval": intervalle, "includeEmptyRows": False, "dropPartials": False}}
 
 
-def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", teinte=None, icone=None, seuils=None):
+def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", teinte=None, icone=None, seuils=None, recents=False):
     """genre : metric, barres, barres_v, courbe, aires, anneau ou table. Le 2e axe découpe par couleur.
     teinte et icone : pour un chiffre. seuils : {colonne: [(couleur, à partir de), ...]} pour une table."""
     colonnes = {f"x{i}": a for i, a in enumerate(axes)} | {f"m{i}": m for i, m in enumerate(mesures)}
@@ -116,6 +121,9 @@ def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", teinte=None
     elif genre == "table":
         type_, visu = "lnsDatatable", {"layerId": "c1", "layerType": "data", "columns": [
             {"columnId": c, "width": 260} if c == "x0" and axes[0]["sourceField"] == "titre.brut" else {"columnId": c} for c in colonnes]}
+        if recents:  # le plus récent en haut
+            visu["sorting"] = {"columnId": "m0", "direction": "desc"}
+            visu["columns"] = [{"columnId": "m0", "width": 165}] + visu["columns"][:-1]
         for colonne in visu["columns"]:
             if colonne["columnId"] in (seuils or {}):
                 paliers = seuils[colonne["columnId"]]
@@ -198,7 +206,7 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, ch
         nom, champ, vue_ = choix
         attributs["controlGroupInput"] = {
             "controlStyle": "oneLine", "chainingSystem": "HIERARCHICAL", "showApplySelections": False,
-            "ignoreParentSettingsJSON": json.dumps({"ignoreFilters": False, "ignoreQuery": False, "ignoreTimerange": False, "ignoreValidations": False}),
+            "ignoreParentSettingsJSON": json.dumps({"ignoreFilters": False, "ignoreQuery": False, "ignoreTimerange": True, "ignoreValidations": False}),
             "panelsJSON": json.dumps({"choix": {"type": "optionsListControl", "order": 0, "grow": True, "width": "large", "explicitInput": {
                 "id": "choix", "fieldName": champ, "title": nom, "selectedOptions": [], "searchTechnique": "wildcard",
                 "sort": {"by": "_key", "direction": "asc"}}}})}
@@ -315,31 +323,47 @@ tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
                 [termes("Titre", "titre.brut", 100)], QUIZ), 18, 16),
         ], "1950-01-01T00:00:00.000Z", "2050-01-01T00:00:00.000Z")
 
-DIRECT = ("now-15m", "now")
-FINI_QUIZ, FINI_COURS = 'type_evenement : "QUIZ_SUBMITTED"', 'type_evenement : "COURSE_COMPLETED"'
+TOUT = ("2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
+
+
+def chiffre(ident, titre, action, teinte, icone):
+    return lens(ident, titre, D, "metric", [nombre(titre)], requete=f'action : "{action}"', teinte=teinte, icone=icone), 12, 5
+
+
+def qui(ident, titre, action, precision=None):
+    """Les étudiants qui viennent de faire cette action, le plus récent en premier."""
+    axes = [termes("Étudiant", "etudiant", 50)] + ([termes(precision, "detail", 1)] if precision else [termes("Ville", "ville", 1)])
+    return lens(ident, titre, D, "table", [derniere_fois()], axes, f'action : "{action}"', recents=True), 16, 11
+
+
 tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
-        "Qui se connecte, qui termine un cours ou un quiz, et avec quelle note. Le menu du haut suit un seul étudiant.", [
-            (lens("b1", "Connectés", D, "metric", [mesure("Étudiants connectés (15 min)", "unique_count", "etudiant")],
-                  requete='type_evenement : "LOGIN"', teinte=CIEL, icone="users"), 12, 6, *DIRECT),
-            (lens("b2", "Cours terminés", D, "metric", [nombre("Cours terminés (15 min)")], requete=FINI_COURS, teinte=VERT, icone="checkInCircleFilled"), 12, 6, *DIRECT),
-            (lens("b3", "Quiz terminés", D, "metric", [nombre("Quiz terminés (15 min)")], requete=FINI_QUIZ, teinte=VERT, icone="document"), 12, 6, *DIRECT),
-            (lens("b4", "Note moyenne", D, "metric", [mesure("Note moyenne sur 20 (15 min)", "average", "score", 2)],
-                  requete=f"{FINI_QUIZ} and score <= 20", teinte=AMBRE, icone="starFilled"), 12, 6, *DIRECT),
-            (lens("b8", "Activité minute par minute", D, "aires", [nombre("Actions")], [temps("Heure"), termes("Famille", "famille", 5)]), 30, 12, *DIRECT),
-            (lens("b9", "Ce qu'ils font le plus", D, "barres", [nombre("Actions")], [termes("Action", "action", 8)]), 18, 12, *DIRECT),
-            (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "detail", "ville"], "etudiant : *"), 48, 14, *DIRECT),
-            (lens("b10", "Quiz réussis (50 % ou plus) et échoués par mois", T, "barres_v", [
-                filtrer(nombre("Réussis"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
-                [temps("Mois", "1M")], PASSAGES), 24, 12, "2025-07-01T00:00:00.000Z", "2026-08-01T00:00:00.000Z"),
-            (lens("b11", "Répartition des notes (%)", T, "barres_v", [nombre("Passages de quiz")], [tranches("Note (%)", "score_pct")], PASSAGES), 24, 12),
-            (lens("b6", "Bilan de chaque étudiant", F, "table", [
+        "Qui fait quoi dans l'école, sur les 15 dernières minutes. Le menu du haut suit un seul étudiant.", [
+            chiffre("b1", "Se sont connectés", "S'est connecté", CIEL, "users"),
+            chiffre("b2", "Repartis sans rien faire", "Est reparti sans rien faire", AMBRE, "flag"),
+            chiffre("b3", "Quiz terminés", "A terminé un quiz", VERT, "document"),
+            chiffre("b4", "Devoirs rendus", "A rendu un devoir", VERT, "document"),
+            chiffre("b12", "Cours terminés", "A terminé un cours", VERT, "checkInCircleFilled"),
+            chiffre("b13", "Modules commencés", "A commencé un module", CIEL, "play"),
+            chiffre("b14", "Modules terminés", "A terminé un module", VERT, "checkInCircleFilled"),
+            chiffre("b15", "Paiements réussis", "A payé", VERT, "currency"),
+            qui("e1", "Viennent de se connecter", "S'est connecté"),
+            qui("e2", "Repartis sans rien faire", "Est reparti sans rien faire"),
+            qui("e3", "Ont payé", "A payé", "Montant"),
+            qui("e4", "Ont terminé un quiz", "A terminé un quiz", "Résultat"),
+            qui("e5", "Ont rendu un devoir", "A rendu un devoir", "Devoir"),
+            qui("e6", "Ont terminé un cours", "A terminé un cours", "Cours"),
+            qui("e7", "Ont commencé un module", "A commencé un module", "Module"),
+            qui("e8", "Ont terminé un module", "A terminé un module", "Module"),
+            qui("e9", "Paiements échoués", "Paiement échoué", "Montant"),
+            (journal("b5", "Tout ce qui se passe, action par action", D, ["etudiant", "action", "detail", "ville"], "etudiant : *"), 48, 14),
+            (lens("b6", "Bilan de chaque étudiant depuis le début", F, "table", [
                 mesure("Quiz passés", "sum", "notes.nombre", 1), mesure("Note moyenne (%)", "average", "notes.moyenne_pct", 2),
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Connexions", "sum", "connexions.nombre", 1),
                 mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)],
-                seuils={"m1": NOTE}), 48, 14),
-            (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct"],
-                     PASSAGES), 48, 14),
-        ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z", 30000, ("Choisir un étudiant", "etudiant", T))
+                seuils={"m1": NOTE}), 48, 14, *TOUT),
+            (journal("b7", "Toutes les notes aux quiz", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct"],
+                     PASSAGES), 48, 14, *TOUT),
+        ], "now-15m", "now", 10000, ("Choisir un étudiant", "etudiant", T))
 
 if __name__ == "__main__":
     chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tableaux_de_bord.ndjson")

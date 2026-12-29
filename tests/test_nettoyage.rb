@@ -93,6 +93,19 @@ h, = passer("events", EVT.merge("event_type" => "PAYMENT_SUCCESS", "metadata" =>
 verifier("paiement lisible", [h["action"], h["detail"]], ["A payé", "25 000 FCFA"])
 h, = passer("events", EVT.merge("event_type" => "COURSE_COMPLETED", "course_code" => "COURSE-12"))
 verifier("cours lisible", [h["action"], h["detail"]], ["A terminé un cours", "Cours n° 12"])
+h, = passer("events", EVT.merge("event_type" => "MODULE_COMPLETED", "module_code" => "MOD-007", "course_code" => "COURSE-3"))
+verifier("module lisible", [h["action"], h["detail"], h["famille"]], ["A terminé un module", "Module n° 7", "apprentissage"])
+h, = passer("events", EVT.merge("event_type" => "ASSIGNMENT_SUBMITTED", "course_code" => "COURSE-3"))
+verifier("devoir lisible", [h["action"], h["detail"]], ["A rendu un devoir", "Cours n° 3"])
+
+# Une session sans aucune action entre la connexion et la déconnexion
+def session(numero, *types)
+  types.map { |t| passer("events", EVT.merge("event_type" => t, "session_id" => numero), source: "tempsreel")[0]["action"] }.last
+end
+verifier("reparti sans rien faire", session("s1", "LOGIN", "LOGOUT"), "Est reparti sans rien faire")
+verifier("reparti après un quiz", session("s2", "LOGIN", "QUIZ_STARTED", "LOGOUT"), "S'est déconnecté")
+verifier("début de session inconnu", session("s3", "LOGOUT"), "S'est déconnecté")
+
 h, = passer("events", EVT.reject { |c, _| c == "student_code" })
 verifier("sans étudiant", h["anomalies"].include?("etudiant_non_identifie"), true)
 

@@ -22,6 +22,10 @@ SCENARIOS = [
     ["PAYMENT_STARTED", "PAYMENT_SUCCESS"],
     ["PAYMENT_STARTED", "PAYMENT_FAILED"],
     ["SEARCH", "RESOURCE_DOWNLOADED"],
+    ["MODULE_STARTED", "COURSE_OPENED", "COURSE_COMPLETED"],
+    ["COURSE_OPENED", "COURSE_COMPLETED", "ASSIGNMENT_SUBMITTED", "MODULE_COMPLETED"],
+    ["COURSE_OPENED", "ASSIGNMENT_SUBMITTED"],
+    [],  # se connecte puis repart sans rien faire
 ]
 
 
@@ -33,10 +37,12 @@ def nouvelle_session():
         "app_version": random.choice(["2.4.1", "v2.4", "2.4"]),
         "ip_address": f"197.210.{random.randint(0, 255)}.{random.randint(1, 254)}",
         "city": random.choice(["Dakar", "DAKAR", "dakarr", "Thiès", "THIES", "Saint-Louis"]), "country": "Sénégal"}
-    return commun, ["LOGIN", *random.choice(SCENARIOS), "LOGOUT"]
+    # Un étudiant garde le même cours et le même module pendant toute sa session
+    sujet = {"course_code": f"COURSE-{random.randint(1, 50)}", "module_code": f"MOD-{random.randint(1, 500):03d}"}
+    return commun, sujet, ["LOGIN", *random.choice(SCENARIOS), "LOGOUT"]
 
 
-def evenement(commun, genre):
+def evenement(commun, sujet, genre):
     e = {"event_id": str(uuid.uuid4()), "event_type": genre, "timestamp": datetime.now(timezone.utc).isoformat(),
          **commun, "duration_seconds": random.randint(5, 900), "success": genre != "PAYMENT_FAILED", "metadata": {}}
     if genre == "QUIZ_SUBMITTED":
@@ -44,8 +50,8 @@ def evenement(commun, genre):
     if genre.startswith("PAYMENT"):
         e["metadata"] = {"payment_provider": random.choice(["Wave", "OM", "orange money"]),
                          "amount_cfa": random.choice([10000, 25000, 50000])}
-    if genre.startswith(("COURSE", "VIDEO")):
-        e["course_code"] = f"COURSE-{random.randint(1, 50)}"
+    if genre.startswith(("COURSE", "VIDEO", "QUIZ", "ASSIGNMENT", "MODULE")):
+        e |= sujet
     return e
 
 
@@ -92,8 +98,8 @@ def main():
     while not maximum or n < maximum:
         if len(sessions) < 30:
             sessions.append(nouvelle_session())
-        commun, reste = session = random.choice(sessions)
-        e = evenement(commun, reste.pop(0))
+        commun, sujet, reste = session = random.choice(sessions)
+        e = evenement(commun, sujet, reste.pop(0))
         mettre_a_jour_redis(r, e)
         if not reste:
             sessions.remove(session)
