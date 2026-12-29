@@ -1,0 +1,242 @@
+generateur-1  | Génération de 5.0 événements par seconde dans /journaux/evenements.log
+logstash-1    | Using bundled JDK: /usr/share/logstash/jdk
+logstash-1    | Sending Logstash logs to /usr/share/logstash/logs which is now configured via log4j2.properties
+logstash-1    | [2026-12-29T05:19:03,486][INFO ][logstash.runner          ] Log4j configuration path used is: /usr/share/logstash/config/log4j2.properties
+logstash-1    | [2026-12-29T05:19:03,490][INFO ][logstash.runner          ] Starting Logstash {"logstash.version" => "9.4.2", "jruby.version" => "jruby 10.0.5.0 (3.4.5) 2026-04-06 5db1ba72f3 OpenJDK 64-Bit Server VM 21.0.11+10-LTS on 21.0.11+10-LTS +indy +jit [x86_64-linux]"}
+logstash-1    | [2026-12-29T05:19:03,492][INFO ][logstash.runner          ] JVM bootstrap flags: [-Xms1g, -Xmx1g, -Djava.awt.headless=true, -Dfile.encoding=UTF-8, -XX:+HeapDumpOnOutOfMemoryError, -Djava.security.egd=file:/dev/urandom, -Dls.cgroup.cpuacct.path.override=/, -Dls.cgroup.cpu.path.override=/, -Xms512m, -Xmx512m, -Djruby.regexp.interruptible=true, -Djruby.compile.invokedynamic=true, -Djdk.io.File.enableADS=true, -Dlog4j2.isThreadContextMapInheritable=true, --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED, --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED, --add-opens=java.base/java.security=ALL-UNNAMED, --add-opens=java.base/java.io=ALL-UNNAMED, --add-opens=java.base/java.nio.channels=ALL-UNNAMED, --add-opens=java.base/sun.nio.ch=ALL-UNNAMED, --add-opens=java.management/sun.management=ALL-UNNAMED, -Dio.netty.allocator.maxOrder=11]
+logstash-1    | [2026-12-29T05:19:03,524][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-string-length` configured to `200000000` (logstash default)
+logstash-1    | [2026-12-29T05:19:03,524][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-number-length` configured to `10000` (logstash default)
+logstash-1    | [2026-12-29T05:19:03,524][INFO ][org.logstash.jackson.StreamReadConstraintsUtil] Jackson default value override `logstash.jackson.stream-read-constraints.max-nesting-depth` configured to `1000` (logstash default)
+logstash-1    | [2026-12-29T05:19:03,530][INFO ][org.logstash.settings.WritableDirectorySetting] Creating directory for setting path.queue: /usr/share/logstash/data/queue
+logstash-1    | [2026-12-29T05:19:03,531][INFO ][org.logstash.settings.WritableDirectorySetting] Creating directory for setting path.dead_letter_queue: /usr/share/logstash/data/dead_letter_queue
+logstash-1    | [2026-12-29T05:19:03,842][INFO ][logstash.agent           ] No persistent UUID file found. Generating new UUID {uuid: "06b134ed-5055-4748-9344-4566c7140949", path: "/usr/share/logstash/data/uuid"}
+logstash-1    | [2026-12-29T05:19:04,600][INFO ][logstash.agent           ] Successfully started Logstash API endpoint {port: 9600, ssl_enabled: false}
+logstash-1    | [2026-12-29T05:19:05,234][INFO ][logstash.filters.ruby.script] Test run complete {script_path: "/usr/share/logstash/scripts/nettoyer.rb", results: {passed: 0, failed: 0, errored: 0}}
+logstash-1    | [2026-12-29T05:19:05,236][INFO ][logstash.filters.ruby.script] Test run complete {script_path: "/usr/share/logstash/scripts/nettoyer.rb", results: {passed: 0, failed: 0, errored: 0}}
+logstash-1    | [2026-12-29T05:19:05,379][INFO ][logstash.javapipeline    ][batch] Pipeline `batch` is configured with `pipeline.ecs_compatibility: disabled` setting. All plugins in this pipeline will default to `ecs_compatibility => disabled` unless explicitly configured otherwise.
+logstash-1    | [2026-12-29T05:19:05,382][INFO ][logstash.javapipeline    ][temps_reel] Pipeline `temps_reel` is configured with `pipeline.ecs_compatibility: disabled` setting. All plugins in this pipeline will default to `ecs_compatibility => disabled` unless explicitly configured otherwise.
+logstash-1    | [2026-12-29T05:19:05,412][INFO ][logstash.outputs.elasticsearch][temps_reel] New Elasticsearch output {class: "LogStash::Outputs::ElasticSearch", hosts: ["http://elasticsearch:9200"]}
+logstash-1    | [2026-12-29T05:19:05,413][INFO ][logstash.outputs.elasticsearch][batch] New Elasticsearch output {class: "LogStash::Outputs::ElasticSearch", hosts: ["http://elasticsearch:9200"]}
+logstash-1    | [2026-12-29T05:19:05,483][INFO ][logstash.outputs.elasticsearch][temps_reel] Elasticsearch pool URLs updated {changes: {removed: [], added: [http://elasticsearch:9200/]}}
+logstash-1    | [2026-12-29T05:19:05,484][INFO ][logstash.outputs.elasticsearch][batch] Elasticsearch pool URLs updated {changes: {removed: [], added: [http://elasticsearch:9200/]}}
+logstash-1    | [2026-12-29T05:19:05,585][INFO ][logstash.outputs.elasticsearch][batch] Connected to ES instance {url: "http://elasticsearch:9200/"}
+logstash-1    | [2026-12-29T05:19:05,586][INFO ][logstash.outputs.elasticsearch][temps_reel] Connected to ES instance {url: "http://elasticsearch:9200/"}
+logstash-1    | [2026-12-29T05:19:05,586][INFO ][logstash.outputs.elasticsearch][batch] Elasticsearch version determined (9.4.2) {es_version: 9}
+logstash-1    | [2026-12-29T05:19:05,590][INFO ][logstash.outputs.elasticsearch][temps_reel] Elasticsearch version determined (9.4.2) {es_version: 9}
+logstash-1    | [2026-12-29T05:19:05,625][WARN ][logstash.javapipeline    ][temps_reel] 'pipeline.ordered' is enabled and is likely less efficient, consider disabling if preserving event order is not necessary
+logstash-1    | [2026-12-29T05:19:05,641][INFO ][logstash.javapipeline    ][batch] Starting pipeline {pipeline_id: "batch", "pipeline.workers" => 2, "pipeline.batch.size" => 500, "pipeline.batch.delay" => 50, "pipeline.batch.output_chunking.growth_threshold_factor" => 1000, "pipeline.max_inflight" => 1000, "batch_metric_sampling" => "minimal", "pipeline.sources" => ["/usr/share/logstash/pipeline/batch.conf"], "pipeline.recoverable" => false, thread: "#<Thread:0x4910a3cf /usr/share/logstash/logstash-core/lib/logstash/java_pipeline.rb:147 run>"}
+logstash-1    | [2026-12-29T05:19:05,642][INFO ][logstash.javapipeline    ][temps_reel] Starting pipeline {pipeline_id: "temps_reel", "pipeline.workers" => 1, "pipeline.batch.size" => 125, "pipeline.batch.delay" => 50, "pipeline.batch.output_chunking.growth_threshold_factor" => 1000, "pipeline.max_inflight" => 125, "batch_metric_sampling" => "minimal", "pipeline.sources" => ["/usr/share/logstash/pipeline/temps_reel.conf"], "pipeline.recoverable" => false, thread: "#<Thread:0x163d676a /usr/share/logstash/logstash-core/lib/logstash/java_pipeline.rb:147 run>"}
+logstash-1    | [2026-12-29T05:19:06,193][INFO ][logstash.javapipeline    ][batch] Pipeline Java execution initialization time {"seconds" => 0.55}
+logstash-1    | [2026-12-29T05:19:06,202][INFO ][logstash.javapipeline    ][temps_reel] Pipeline Java execution initialization time {"seconds" => 0.56}
+logstash-1    | [2026-12-29T05:19:06,206][INFO ][logstash.inputs.beats    ][temps_reel] Starting input listener {address: "0.0.0.0:5044"}
+logstash-1    | [2026-12-29T05:19:06,225][INFO ][logstash.javapipeline    ][temps_reel] Pipeline started {"pipeline.id" => "temps_reel"}
+logstash-1    | [2026-12-29T05:19:06,232][INFO ][filewatch.observingread  ][batch][5276700ed8a55dde8bade6f15938800d5e75dc69a8fe36ecc1b37458adecb885] START, creating Discoverer, Watch with file and sincedb collections
+logstash-1    | [2026-12-29T05:19:06,235][INFO ][logstash.javapipeline    ][batch] Pipeline started {"pipeline.id" => "batch"}
+logstash-1    | [2026-12-29T05:19:06,247][INFO ][logstash.agent           ] Pipelines running {count: 2, running_pipelines: [:batch, :temps_reel], non_running_pipelines: []}
+logstash-1    | [2026-12-29T05:19:06,354][INFO ][org.logstash.beats.Server][temps_reel][130c872f8e1675954940e1c3be953a016e36da4707c26459a44594c19980be38] Starting server on port: 5044
+kibana-1      | [2026-12-29T05:19:13.679+00:00][WARN ][plugins.securitySolution.siemDashboardMigrations] {"message":"Creating dashboard index pattern adapter","name":".kibana-siem-dashboard-migrations-resources","fieldMap":{"migration_id":{"type":"keyword","required":true},"type":{"type":"keyword","required":true},"name":{"type":"keyword","required":true},"content":{"type":"text","required":false},"metadata":{"type":"object","required":false},"updated_at":{"type":"date","required":false},"updated_by":{"type":"keyword","required":false}}}
+kibana-1      | [2026-12-29T05:19:13.788+00:00][INFO ][plugins.securitySolution.endpoint:user-artifact-packager:1.0.0] Registering endpoint:user-artifact-packager task with timeout of [20m], interval of [60s] and policy update batch size of [25]
+kibana-1      | [2026-12-29T05:19:13.788+00:00][INFO ][plugins.securitySolution.endpoint:complete-external-response-actions] Registering task [endpoint:complete-external-response-actions] with timeout of [5m] and run interval of [60s]
+kibana-1      | [2026-12-29T05:19:13.793+00:00][INFO ][plugins.securitySolution.trial-companion-milestone-service] Setting up TrialCompanionMilestoneService: false
+kibana-1      | [2026-12-29T05:19:15.523+00:00][INFO ][plugins.agentBuilder.services.sml] Registered SML type: workflow
+kibana-1      | [2026-12-29T05:19:16.178+00:00][INFO ][elasticsearch-service] Successfully connected to Elasticsearch after waiting for 180 milliseconds
+kibana-1      | [2026-12-29T05:19:16.654+00:00][INFO ][savedobjects-service] Waiting until all Elasticsearch nodes are compatible with Kibana before starting saved objects migrations...
+kibana-1      | [2026-12-29T05:19:16.654+00:00][INFO ][savedobjects-service] Starting saved objects migrations
+kibana-1      | [2026-12-29T05:19:17.883+00:00][INFO ][savedobjects-service] Completed all migrations in 1228ms
+kibana-1      | [2026-12-29T05:19:17.905+00:00][INFO ][status.core.elasticsearch] elasticsearch service is now available: Elasticsearch is available
+kibana-1      | [2026-12-29T05:19:17.905+00:00][INFO ][status.core.savedObjects] savedObjects service is now available: SavedObjects service has completed migrations and is available
+kibana-1      | [2026-12-29T05:19:17.916+00:00][INFO ][plugins-system.preboot] Stopping all plugins.
+kibana-1      | [2026-12-29T05:19:17.921+00:00][INFO ][plugins-system.preboot] All plugins stopped.
+kibana-1      | [2026-12-29T05:19:17.922+00:00][INFO ][plugins-system.standard] Starting [192] plugins: [devTools,translations,sloShared,screenshotMode,usageCollection,telemetryCollectionManager,telemetryCollectionXpack,kibanaUsageCollection,contentManagement,cloud,intercepts,productIntercept,newsfeed,savedObjectsFinder,noDataPage,monitoringCollection,licensing,taskManager,share,sampleDataIngest,productDocBase,ftrApis,reindexService,mapsEms,globalSearch,globalSearchProviders,features,banners,licenseApiGuard,customBranding,fieldsMetadata,fieldFormats,expressions,screenshotting,esUiShared,customIntegrations,cps,dataViews,home,searchprofiler,painlessLab,management,spaces,security,telemetry,licenseManagement,indicesMetadata,feedback,snapshotRestore,lists,files,encryptedSavedObjects,entityManager,entityStore,cloudConnect,anonymization,eventLog,taskManagerDependencies,actions,notifications,inference,workflowsExtensions,workflowsExecutionEngine,llmTasks,elasticConsole,aiAssistantManagementSelection,advancedSettings,data,savedObjectsTagging,globalSearchBar,savedObjectsManagement,embeddable,urlDrilldown,savedSearch,presentationUtil,imageEmbeddable,queryActivity,logsDataAccess,kql,navigation,inferenceEndpoint,graph,maintenanceWindows,alerting,controls,fileUpload,esql,ecsDataQualityDashboard,dataViewFieldEditor,dataViewManagement,console,searchNotebooks,searchInferenceEndpoints,ingestPipelines,charts,watcher,visualizations,visTypeXy,visTypeVislib,visTypeVega,visTypeTimelion,visTypeTagcloud,visTypeTable,visTypeMetric,visTypeMarkdown,visTypeHeatmap,inputControlVis,expressionTagcloud,expressionPartitionVis,visTypePie,expressionMetricVis,expressionLegacyMetricVis,expressionHeatmap,expressionGauge,visTypeGauge,eventAnnotation,expressionXY,visTypeTimeseries,lens,triggersActionsUi,transform,stackConnectors,workflowsManagement,agentBuilder,metricsDataAccess,observabilityAIAssistant,dashboard,links,dashboardMarkdown,dashboardAgent,genAiSettings,automaticImport,stackAlerts,ruleRegistry,streams,cases,timelines,sessionView,kubernetesSecurity,aiops,agentBuilderPlatform,maps,dataVisualizer,apmSourcesAccess,discover,reporting,fleet,osquery,monitoring,logstash,datasetQuality,dataQuality,cloudSecurityPosture,cloudDefend,canvas,ml,searchAssistant,observabilityAiAssistantManagement,logsShared,upgradeAssistant,indexManagement,searchSynonyms,searchQueryRules,searchPlayground,searchHomepage,searchGettingStarted,rollup,remoteClusters,crossClusterReplication,indexLifecycleManagement,streamsApp,contentConnectors,enterpriseSearch,elasticAssistant,securitySolution,securitySolutionEss,exploratoryView,discoverEnhanced,apmDataAccess,observabilityAgentBuilder,observability,uptime,slo,synthetics,observabilityLogsExplorer,apm,ux,observabilityOnboarding,observabilityAIAssistantApp,infra,cloudDataMigration,grokdebugger]
+kibana-1      | [2026-12-29T05:19:17.934+00:00][INFO ][plugins.taskManager] Task manager isCloud=false isServerless=false claimStrategy=mget isBackgroundTaskNodeOnly=false heapSizeLimit=4496293888 defaultCapacity=10 autoCalculateDefaultEchCapacity=false
+kibana-1      | [2026-12-29T05:19:17.944+00:00][INFO ][plugins.taskManager] using task claiming strategy: mget
+kibana-1      | [2026-12-29T05:19:18.036+00:00][INFO ][plugins.cps] Cross-project search (CPS) is disabled
+kibana-1      | [2026-12-29T05:19:18.044+00:00][INFO ][plugins.indicesMetadata] Updating indices metadata configuration
+kibana-1      | [2026-12-29T05:19:18.051+00:00][INFO ][plugins.entityStore] Initializing plugin
+kibana-1      | [2026-12-29T05:19:18.157+00:00][WARN ][plugins.agentBuilder.services.sml] SML service started without security authorization — permission checks are disabled (open access)
+kibana-1      | [2026-12-29T05:19:18.167+00:00][WARN ][plugins.agentBuilder] Agent builder failed to register sample data links for logstsdb
+kibana-1      | [2026-12-29T05:19:18.169+00:00][INFO ][plugins.automaticImport.taskManagerService] Automatic Import TaskManagerService initialized
+kibana-1      | [2026-12-29T05:19:18.200+00:00][INFO ][plugins.fleet] Task Fleet-Usage-Sender-1.1.8 scheduled with interval 1h
+kibana-1      | [2026-12-29T05:19:18.200+00:00][INFO ][plugins.fleet.fleet:check-deleted-files-task:1.0.1] Started with interval of [1d] and timeout of [2m]
+kibana-1      | [2026-12-29T05:19:18.201+00:00][INFO ][plugins.fleet.fleet:unenroll-inactive-agents-task:1.0.3] [UnenrollInactiveAgentsTask] Started with interval of [10m]
+kibana-1      | [2026-12-29T05:19:18.201+00:00][INFO ][plugins.fleet.fleet:delete-unenrolled-agents-task:1.0.1] [DeleteUnenrolledAgentsTask] Started with interval of [1h]
+kibana-1      | [2026-12-29T05:19:18.201+00:00][INFO ][plugins.fleet.fleet:upgrade-agentless-deployments-task:1.0.0] [UpgradeAgentlessDeploymentsTask] Started with interval of [1d]
+kibana-1      | [2026-12-29T05:19:18.202+00:00][INFO ][plugins.fleet.fleet:automatic-agent-upgrade-task:1.0.3] [AutomaticAgentUpgradeTask] Started with interval of [30m]
+kibana-1      | [2026-12-29T05:19:18.203+00:00][INFO ][plugins.fleet] Task Fleet-Metrics-Task:1.1.1 scheduled with interval 1m
+kibana-1      | [2026-12-29T05:19:18.203+00:00][INFO ][plugins.fleet.fleet:sync-integrations-task:1.0.6] [SyncIntegrationsTask] Started with interval of [5m]
+kibana-1      | [2026-12-29T05:19:18.203+00:00][INFO ][plugins.fleet.fleet:auto-install-content-packages-task:1.0.3] [AutoInstallContentPackagesTask] Started with interval of [10m]
+kibana-1      | [2026-12-29T05:19:18.204+00:00][INFO ][plugins.fleet.fleet:agent-status-change-task:1.0.2] [AgentStatusChangeTask] Started with interval of [1m]
+kibana-1      | [2026-12-29T05:19:18.204+00:00][INFO ][plugins.fleet.fleet:policy-revisions-cleanup-task:1.0.0] [FleetPolicyRevisionsCleanupTask] Started with interval of [1h], max_revisions: 10, max_policies_per_run: 100
+kibana-1      | [2026-12-29T05:19:18.208+00:00][INFO ][plugins.monitoring.monitoring] config sourced from: production cluster
+kibana-1      | [2026-12-29T05:19:18.237+00:00][INFO ][plugins.contentConnectors] Agentless is not supported, skipping scheduling initial agentless connectors infrastructure watcher task
+kibana-1      | [2026-12-29T05:19:18.247+00:00][INFO ][plugins.securitySolution] Starting artifact service with default CDN config
+kibana-1      | [2026-12-29T05:19:18.250+00:00][INFO ][plugins.securitySolution.health-diagnostic] About to schedule task
+kibana-1      | [2026-12-29T05:19:18.254+00:00][INFO ][plugins.securitySolution.trial-companion-milestone-service] TrialCompanionMilestoneService is disabled, skipping start
+kibana-1      | [2026-12-29T05:19:18.279+00:00][INFO ][plugins.infra] Skipping initialization of Profiling endpoints because 'profilingDataAccess' plugin is not available
+kibana-1      | [2026-12-29T05:19:18.506+00:00][INFO ][plugins.ecsDataQualityDashboard] Installing component template .kibana-data-quality-dashboard-ecs-mappings
+kibana-1      | [2026-12-29T05:19:18.509+00:00][INFO ][plugins.ecsDataQualityDashboard] Installing component template .kibana-data-quality-dashboard-results-mappings
+kibana-1      | [2026-12-29T05:19:18.524+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing component template .kibana-siem-rule-migrations-rules
+kibana-1      | [2026-12-29T05:19:18.525+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing component template .kibana-siem-rule-migrations-resources
+kibana-1      | [2026-12-29T05:19:18.526+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing component template .kibana-siem-rule-migrations-migrations
+kibana-1      | [2026-12-29T05:19:18.528+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing component template .kibana-siem-dashboard-migrations-dashboards
+kibana-1      | [2026-12-29T05:19:18.529+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing component template .kibana-siem-dashboard-migrations-migrations
+kibana-1      | [2026-12-29T05:19:18.529+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing component template .kibana-siem-dashboard-migrations-resources
+kibana-1      | [2026-12-29T05:19:18.536+00:00][INFO ][plugins.elasticAssistant.service] Installing component template .kibana-elastic-ai-assistant-component-template-conversations
+kibana-1      | [2026-12-29T05:19:18.537+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing component template .kibana-siem-rule-migrations-integrations
+kibana-1      | [2026-12-29T05:19:18.538+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing component template .kibana-siem-rule-migrations-prebuiltrules
+kibana-1      | [2026-12-29T05:19:21.411+00:00][INFO ][http.server.Kibana] http server running at http://0.0.0.0:5601
+kibana-1      | [2026-12-29T05:19:21.441+00:00][INFO ][plugins.productDocBase.doc-manager] Updating product documentation to latest version for Inference IDs:
+kibana-1      | [2026-12-29T05:19:21.499+00:00][INFO ][plugins.taskManager] Kibana Discovery Service has been started
+kibana-1      | [2026-12-29T05:19:21.596+00:00][INFO ][plugins.taskManager] Starting the task poller
+kibana-1      | [2026-12-29T05:19:21.627+00:00][INFO ][plugins.monitoring.monitoring.kibana-monitoring] Starting monitoring stats collection
+kibana-1      | [2026-12-29T05:19:21.647+00:00][INFO ][plugins.fleet] Task Fleet-Usage-Logger-Task scheduled with interval 15m
+kibana-1      | [2026-12-29T05:19:21.650+00:00][WARN ][plugins.cases.incremental_id_task] Could not check status of cases:cases_incremental_id_assignment, will continue scheduling it.
+kibana-1      | [2026-12-29T05:19:21.680+00:00][INFO ][plugins.fleet.endpoint.agentPolicyLicenseWatch] Checking agent policies for compliance with the current license.
+kibana-1      | [2026-12-29T05:19:21.686+00:00][WARN ][plugins.taskManager] Background task node "f1154b5a-1d45-4eee-ac9f-0669e1491e7c" has no assigned partitions, claiming against all partitions
+kibana-1      | [2026-12-29T05:19:21.690+00:00][INFO ][plugins.agentBuilder.services.sml] SML crawler task scheduled for type 'dashboard' with interval '30m'
+kibana-1      | [2026-12-29T05:19:21.712+00:00][INFO ][plugins.reporting.store] Creating ILM policy for reporting data stream: kibana-reporting
+kibana-1      | [2026-12-29T05:19:21.777+00:00][INFO ][plugins.securitySolution.health-diagnostic] Task scheduled
+kibana-1      | [2026-12-29T05:19:21.785+00:00][INFO ][plugins.cases.incremental_id_task] cases:cases_incremental_id_assignment scheduled with interval 10m
+kibana-1      | [2026-12-29T05:19:21.806+00:00][INFO ][plugins.eventLog] Installing index template .kibana-event-log-template
+kibana-1      | [2026-12-29T05:19:21.820+00:00][INFO ][plugins.workflowsManagement] Disabled 0 workflows across all spaces (0 failures)
+kibana-1      | [2026-12-29T05:19:21.822+00:00][INFO ][plugins.agentBuilder.services.sml] SML crawler task scheduled for type 'visualization' with interval '1h'
+kibana-1      | [2026-12-29T05:19:21.847+00:00][INFO ][plugins.agentBuilder.services.sml] SML crawler task scheduled for type 'connector' with interval '10m'
+kibana-1      | [2026-12-29T05:19:21.962+00:00][INFO ][status.plugins.alerting] alerting plugin is now available: Alerting is (probably) ready
+kibana-1      | [2026-12-29T05:19:21.962+00:00][INFO ][status.plugins.fleet] fleet plugin is now available: Fleet is setting up
+kibana-1      | [2026-12-29T05:19:21.962+00:00][INFO ][status.plugins.licensing] licensing plugin is now available: License fetched
+kibana-1      | [2026-12-29T05:19:21.962+00:00][INFO ][status.plugins.taskManager] taskManager plugin is now available: Task Manager is healthy
+kibana-1      | [2026-12-29T05:19:21.972+00:00][INFO ][plugins.agentBuilder.services.sml] SML crawler task scheduled for type 'workflow' with interval '30m'
+kibana-1      | [2026-12-29T05:19:22.007+00:00][INFO ][plugins.securitySolution.entityAnalytics.migration] Skipping migration for Privileged Monitoring Entity Source.
+kibana-1      | [2026-12-29T05:19:22.009+00:00][INFO ][plugins.fleet.endpoint.agentPolicyLicenseWatch] All agent policies are compliant, nothing to do!
+kibana-1      | [2026-12-29T05:19:22.024+00:00][INFO ][plugins.securitySolution.entityAnalytics.migration] No privilege monitoring engine descriptor found. Skipping migration.
+kibana-1      | [2026-12-29T05:19:22.042+00:00][INFO ][status] Kibana is now available
+kibana-1      | [2026-12-29T05:19:22.059+00:00][INFO ][plugins.securitySolution.entityAnalytics.migration] Prebuilt watchlist 'Privileged Users' not found, creating...
+kibana-1      | [2026-12-29T05:19:22.471+00:00][INFO ][plugins.securitySolution.initEndpointExceptionsPerPolicyOptIn] Endpoint Exceptions per-policy opt-in status is 'true' (reason: 'newDeployment').
+kibana-1      | [2026-12-29T05:19:22.471+00:00][ERROR][plugins.securitySolution] Error scheduling entity analytics migration: Error: internalEsClient is required to create a watchlist index
+kibana-1      | [2026-12-29T05:19:22.474+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing index template .kibana-siem-rule-migrations-rules
+kibana-1      | [2026-12-29T05:19:22.476+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing index template .kibana-siem-dashboard-migrations-dashboards
+kibana-1      | [2026-12-29T05:19:22.477+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing index template .kibana-siem-dashboard-migrations-migrations
+kibana-1      | [2026-12-29T05:19:22.477+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing index template .kibana-siem-rule-migrations-migrations
+kibana-1      | [2026-12-29T05:19:22.482+00:00][INFO ][plugins.elasticAssistant.service] Installing index template .kibana-elastic-ai-assistant-index-template-conversations
+kibana-1      | [2026-12-29T05:19:22.483+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing index template .kibana-siem-rule-migrations-prebuiltrules
+kibana-1      | [2026-12-29T05:19:22.489+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Installing index template .kibana-siem-dashboard-migrations-resources
+kibana-1      | [2026-12-29T05:19:22.490+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing index template .kibana-siem-rule-migrations-integrations
+kibana-1      | [2026-12-29T05:19:22.491+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Installing index template .kibana-siem-rule-migrations-resources
+kibana-1      | [2026-12-29T05:19:22.492+00:00][INFO ][plugins.ecsDataQualityDashboard] Installing index template .kibana-data-quality-dashboard-results-index-template
+kibana-1      | [2026-12-29T05:19:22.734+00:00][INFO ][plugins.fleet] Running Fleet Usage telemetry send task
+kibana-1      | [2026-12-29T05:19:22.878+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Updating indices - .kibana-siem-rule-migrations-rules-*
+kibana-1      | [2026-12-29T05:19:22.880+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Creating index - .kibana-siem-rule-migrations-prebuiltrules
+kibana-1      | [2026-12-29T05:19:22.880+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Updating indices - .kibana-siem-dashboard-migrations-migrations-*
+kibana-1      | [2026-12-29T05:19:22.883+00:00][INFO ][plugins.slo.lock-manager] Component template .kibana_locks-component created or updated successfully.
+kibana-1      | [2026-12-29T05:19:22.884+00:00][INFO ][plugins.streams.lock-manager] Component template .kibana_locks-component created or updated successfully.
+kibana-1      | [2026-12-29T05:19:22.887+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Updating indices - .kibana-siem-dashboard-migrations-dashboards-*
+kibana-1      | [2026-12-29T05:19:22.888+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Creating index - .kibana-siem-rule-migrations-integrations
+kibana-1      | [2026-12-29T05:19:22.890+00:00][INFO ][plugins.securitySolution.siemDashboardMigrations] Updating indices - .kibana-siem-dashboard-migrations-resources-*
+kibana-1      | [2026-12-29T05:19:22.890+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Updating indices - .kibana-siem-rule-migrations-resources-*
+modele-1      | Modèle d'index et pipeline installés
+kibana-1      | [2026-12-29T05:19:22.957+00:00][INFO ][plugins.observabilityAIAssistant.lock-manager] Component template .kibana_locks-component created or updated successfully.
+kibana-1      | [2026-12-29T05:19:22.960+00:00][INFO ][plugins.elasticAssistant.service] Updating data streams - .kibana-elastic-ai-assistant-conversations-*
+kibana-1      | [2026-12-29T05:19:22.969+00:00][INFO ][plugins.securitySolution.siemRuleMigrations] Updating indices - .kibana-siem-rule-migrations-migrations-*
+kibana-1      | [2026-12-29T05:19:22.983+00:00][INFO ][plugins.eventLog] Creating datastream .kibana-event-log-ds
+kibana-1      | [2026-12-29T05:19:22.988+00:00][WARN ][plugins.elasticAssistant.service] Error initializing AI assistant resources: Platinum, Enterprise or trial license needed
+kibana-1      | [2026-12-29T05:19:23.263+00:00][INFO ][plugins.screenshotting.chromium] Browser executable: /usr/share/kibana/node_modules/@kbn/screenshotting-plugin/chromium/headless_shell-linux_x64/headless_shell
+kibana-1      | [2026-12-29T05:19:23.312+00:00][INFO ][plugins.slo.lock-manager] Index template .kibana_locks-index-template created or updated successfully.
+kibana-1      | [2026-12-29T05:19:23.314+00:00][INFO ][plugins.streams.lock-manager] Index template .kibana_locks-index-template created or updated successfully.
+kibana-1      | [2026-12-29T05:19:23.318+00:00][INFO ][plugins.observabilityAIAssistant.lock-manager] Index template .kibana_locks-index-template created or updated successfully.
+kibana-1      | [2026-12-29T05:19:23.319+00:00][INFO ][plugins.ecsDataQualityDashboard] Updating data streams - .kibana-data-quality-dashboard-results-*
+kibana-1      | [2026-12-29T05:19:23.349+00:00][INFO ][plugins.taskManager] Background task node "f1154b5a-1d45-4eee-ac9f-0669e1491e7c" now claiming with assigned partitions
+kibana-1      | [2026-12-29T05:19:23.531+00:00][INFO ][plugins.fleet.fleet:upgrade-agentless-deployments-task:1.0.0] [runTask()] started
+kibana-1      | [2026-12-29T05:19:23.532+00:00][INFO ][plugins.fleet.fleet:check-deleted-files-task:1.0.1] [runTask()] started
+kibana-1      | [2026-12-29T05:19:23.598+00:00][INFO ][plugins.fleet.fleet:policy-revisions-cleanup-task:1.0.0] [FleetPolicyRevisionsCleanupTask] No policies found with more than 10 revisions. Exiting cleanup task.
+kibana-1      | [2026-12-29T05:19:23.599+00:00][INFO ][plugins.fleet.fleet:check-deleted-files-task:1.0.1] [runTask()] ended: no files to process
+kibana-1      | [2026-12-29T05:19:23.601+00:00][INFO ][plugins.fleet.fleet:upgrade-agentless-deployments-task:1.0.0] [[UpgradeAgentlessDeploymentsTask]] running task to upgrade agentless deployments with kuery: fleet-agent-policies.supports_agentless: true AND NOT fleet-agent-policies.is_verifier: true
+kibana-1      | [2026-12-29T05:19:23.601+00:00][WARN ][plugins.fleet] Error while trying to load prerelease flag from settings, defaulting to false
+kibana-1      | [2026-12-29T05:19:23.668+00:00][INFO ][plugins.fleet.fleet:auto-install-content-packages-task:1.0.3] [AutoInstallContentPackagesTask] Fetched content packages discovery map: {"activemq.otel":{"packages":[{"name":"activemq_otel","version":"0.3.1"}]},"airflow.otel":{"packages":[{"name":"airflow_otel","version":"0.3.1"}]},"apachereceiver.otel":{"packages":[{"name":"apache_otel","version":"0.6.2"}]},"tomcat.otel":{"packages":[{"name":"apache_tomcat_otel","version":"0.3.3"}]},"aws.cloudtrail.otel":{"packages":[{"name":"aws_cloudtrail_otel","version":"0.3.0"}]},"aws.elbaccess.otel":{"packages":[{"name":"aws_elb_otel","version":"0.3.0"}]},"aws.vpcflow.otel":{"packages":[{"name":"aws_vpcflow_otel","version":"0.4.0"}]},"aws.waf.otel":{"packages":[{"name":"aws_waf_otel","version":"0.3.0"}]},"azure.activity.otel":{"packages":[{"name":"azure_activity_otel","version":"0.2.0"}]},"azure.application_gateway.otel":{"packages":[{"name":"azure_gateway_otel","version":"0.2.0"}]},"cassandra.otel":{"packages":[{"name":"cassandra_otel","version":"0.3.1"}]},"cockroachdb.otel":{"packages":[{"name":"cockroachdb_otel","version":"0.3.0"}]},"couchdbreceiver.otel":{"packages":[{"name":"couchdb_otel","version":"0.3.1"}]},"dockerstatsreceiver.otel":{"packages":[{"name":"docker_otel","version":"0.3.2"}]},"statsdreceiver.otel":{"packages":[{"name":"envoyproxy_otel","version":"0.4.1"}]},"etcd.otel":{"packages":[{"name":"etcd_otel","version":"0.3.0"}]},"gcp.auditlog.otel":{"packages":[{"name":"gcp_audit_otel","version":"0.3.0"}]},"gcp.vpcflow.otel":{"packages":[{"name":"gcp_vpcflow_otel","version":"0.3.0"}]},"haproxyreceiver.otel":{"packages":[{"name":"haproxy_otel","version":"0.3.2"}]},"ibmmq.otel":{"packages":[{"name":"ibmmq_otel","version":"0.3.1"}]},"iisreceiver.otel":{"packages":[{"name":"iis_otel","version":"0.5.3"}]},"influxdb.otel":{"packages":[{"name":"influxdb_otel","version":"0.3.2"}]},"kafkametricsreceiver.otel":{"packages":[{"name":"kafka_otel","version":"0.3.2"}]},"kubeletstatsreceiver.otel":{"packages":[{"name":"kubernetes_otel","version":"2.6.1"}]},"k8sobjectsreceiver.otel":{"packages":[{"name":"kubernetes_otel","version":"2.6.1"}]},"k8seventsreceiver.otel":{"packages":[{"name":"kubernetes_otel","version":"2.6.1"}]},"k8sclusterreceiver.otel":{"packages":[{"name":"kubernetes_otel","version":"2.6.1"}]},"memcachedreceiver.otel":{"packages":[{"name":"memcached_otel","version":"0.3.1"}]},"sqlserverreceiver.otel":{"packages":[{"name":"microsoft_sqlserver_otel","version":"0.3.2"}]},"mongodbreceiver.otel":{"packages":[{"name":"mongodb_otel","version":"0.3.1"}]},"mysqlreceiver.otel":{"packages":[{"name":"mysql_otel","version":"0.6.2"}]},"nginxreceiver.otel":{"packages":[{"name":"nginx_otel","version":"0.11.1"}]},"nginx.access.otel":{"packages":[{"name":"nginx_otel","version":"0.11.1"}]},"nginx.error.otel":{"packages":[{"name":"nginx_otel","version":"0.11.1"}]},"nvidia_gpu.otel":{"packages":[{"name":"nvidia_gpu_otel","version":"0.3.0"}]},"oracledbreceiver.otel":{"packages":[{"name":"oracle_otel","version":"0.4.0"}]},"collectortelemetry.otel":{"packages":[{"name":"otel_collector_internal_telemetry","version":"1.2.3"}]},"postgresqlreceiver.otel":{"packages":[{"name":"postgresql_otel","version":"0.5.0"}]},"profilingmetricsconnector.otel":{"packages":[{"name":"profilingmetrics_otel","version":"0.1.0"}]},"rabbitmqreceiver.otel":{"packages":[{"name":"rabbitmq_otel","version":"0.3.1"}]},"redisreceiver.otel":{"packages":[{"name":"redis_otel","version":"0.3.3"}]},"redisenterprise.otel":{"packages":[{"name":"redisenterprise_otel","version":"0.3.3"}]},"supabase.metrics.otel":{"packages":[{"name":"supabase_otel","version":"0.4.0"}]},"supabase.otel":{"packages":[{"name":"supabase_otel","version":"0.4.0"}]},"hostmetricsreceiver.otel":{"packages":[{"name":"system_otel","version":"0.3.0"}]},"traefik.otel":{"packages":[{"name":"traefik_otel","version":"0.3.1"}]},"vercel.speedinsights.v1.otel":{"packages":[{"name":"vercel_otel","version":"0.4.1"}]},"vercel.analytics.v2.otel":{"packages":[{"name":"vercel_otel","version":"0.4.1"}]},"vercel.logs.otel":{"packages":[{"name":"vercel_otel","version":"0.4.1"}]},"vercel.auditlog.v1.otel":{"packages":[{"name":"vercel_otel","version":"0.4.1"}]},"vcenterreceiver.otel":{"packages":[{"name":"vsphere_otel","version":"0.3.0"}]}}
+kibana-1      | [2026-12-29T05:19:23.697+00:00][INFO ][plugins.fleet.fleet:upgrade-agentless-deployments-task:1.0.0] [UpgradeAgentlessDeploymentsTask] [runTask()] finished
+kibana-1      | [2026-12-29T05:19:23.713+00:00][INFO ][plugins.fleet.fleet:auto-install-content-packages-task:1.0.3] [AutoInstallContentPackagesTask] Found datasets with data:
+kibana-1      | [2026-12-29T05:19:23.889+00:00][INFO ][plugins.fleet.agentless] [Agentless Deployment Sync] Agentless is not enabled. Skipping sync process.
+kibana-1      | [2026-12-29T05:19:23.893+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:23.936+00:00][INFO ][plugins.slo.lock-manager] Index .kibana_locks-000001 created successfully.
+filebeat-1    | {"log.level":"warn","@timestamp":"2026-12-29T05:21:05.645Z","log.origin":{"function":"github.com/elastic/beats/v7/filebeat/beater.(*Filebeat).setupPipelineLoaderCallback","file.name":"beater/filebeat.go","file.line":176},"message":"Filebeat is unable to load the ingest pipelines for the configured modules because the Elasticsearch output is not configured/enabled. If you have already loaded the ingest pipelines or are using Logstash pipelines, you can ignore this warning.","service.name":"filebeat","ecs.version":"1.6.0"}
+filebeat-1    | {"log.level":"warn","@timestamp":"2026-12-29T05:21:05.646Z","log.origin":{"function":"github.com/elastic/beats/v7/filebeat/beater.(*Filebeat).Run","file.name":"beater/filebeat.go","file.line":427},"message":"Filebeat is unable to load the ingest pipelines for the configured modules because the Elasticsearch output is not configured/enabled. If you have already loaded the ingest pipelines or are using Logstash pipelines, you can ignore this warning.","service.name":"filebeat","ecs.version":"1.6.0"}
+kibana-1      | [2026-12-29T05:19:23.938+00:00][INFO ][plugins.fleet.otel-verifier] [OTel Verify Permissions Task] No connectors with installed packages found
+kibana-1      | [2026-12-29T05:19:23.939+00:00][INFO ][plugins.fleet.otel-verifier] [OTel Verify Permissions Task] Task run completed
+kibana-1      | [2026-12-29T05:19:23.970+00:00][INFO ][plugins.observabilityAIAssistant] Knowledge base index does not exist. Aborting updating index assets
+kibana-1      | [2026-12-29T05:19:24.248+00:00][INFO ][savedobjects-service.importer] Successfully imported 94 saved objects.
+kibana-1      | [2026-12-29T05:19:24.435+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.436+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.436+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.436+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.436+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.437+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.437+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.437+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.437+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.437+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:24.651+00:00][INFO ][plugins.reporting.store] Linking ILM policy to reporting data stream: .kibana-reporting, component template: kibana-reporting@custom
+kibana-1      | [2026-12-29T05:19:24.727+00:00][INFO ][plugins.securitySolution] Installing component template .edr-workflow-insights-component-template
+kibana-1      | [2026-12-29T05:19:24.959+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+kibana-1      | [2026-12-29T05:19:25.023+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.024+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.024+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.025+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.025+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.026+00:00][WARN ][plugins.dashboard] Unable to parse panelsJSON for telemetry collection
+kibana-1      | [2026-12-29T05:19:25.131+00:00][INFO ][plugins.fleet] Fleet Usage: {"agents_enabled":true,"agents":{"total_enrolled":0,"healthy":0,"unhealthy":0,"offline":0,"inactive":0,"unenrolled":0,"total_all_statuses":0,"updating":0},"fleet_server":{"total_all_statuses":0,"total_enrolled":0,"healthy":0,"unhealthy":0,"offline":0,"updating":0,"inactive":0,"unenrolled":0,"num_host_urls":0},"license_issued_to":"docker-cluster"}
+kibana-1      | [2026-12-29T05:19:25.275+00:00][INFO ][plugins.securitySolution] Installing index template .edr-workflow-insights-index-template
+kibana-1      | [2026-12-29T05:19:26.942+00:00][INFO ][plugins.securitySolution] Updating data streams - .edr-workflow-insights-*
+kibana-1      | [2026-12-29T05:19:29.517+00:00][INFO ][plugins.streams] Streams preconfigured successfully
+kibana-1      | [2026-12-29T05:24:25.972+00:00][INFO ][plugins.securitySolution.telemetry_events.sender.task] Telemetry is not opted-in
+mysql-1       | 2026-12-29 05:16:23+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+mysql-1       | 2026-12-29 05:16:23+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+mysql-1       | 2026-12-29 05:16:23+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.4.13.1-1.el9 started.
+mysql-1       | 2026-12-29 05:16:23+00:00 [Note] [Entrypoint]: Initializing database files
+mysql-1       | 2026-12-29T05:16:23.459252Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+mysql-1       | 2026-12-29T05:16:23.460342Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.4.13) initializing of server in progress as process 81
+mysql-1       | 2026-12-29T05:16:23.460345Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+mysql-1       | 2026-12-29T05:16:23.464410Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+mysql-1       | 2026-12-29T05:16:24.354410Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+mysql-1       | 2026-12-29T05:16:25.065732Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+mysql-1       | 2026-12-29T05:16:27.115129Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+mysql-1       | 2026-12-29 05:16:27+00:00 [Note] [Entrypoint]: Database files initialized
+mysql-1       | 2026-12-29 05:16:27+00:00 [Note] [Entrypoint]: Starting temporary server
+mysql-1       | 2026-12-29T05:16:27.153809Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+mysql-1       | 2026-12-29T05:16:27.366944Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 122
+mysql-1       | 2026-12-29T05:16:27.366947Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+mysql-1       | 2026-12-29T05:16:27.382601Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+mysql-1       | 2026-12-29T05:16:27.957539Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+mysql-1       | 2026-12-29T05:16:28.237836Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+mysql-1       | 2026-12-29T05:16:28.237863Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+mysql-1       | 2026-12-29T05:16:28.239195Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+mysql-1       | 2026-12-29T05:16:28.253014Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+mysql-1       | 2026-12-29T05:16:28.253067Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+mysql-1       | 2026-12-29 05:16:28+00:00 [Note] [Entrypoint]: Temporary server started.
+mysql-1       | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+mysql-1       | 2026-12-29 05:16:29+00:00 [Note] [Entrypoint]: Creating database edusmart_learning
+mysql-1       | 2026-12-29 05:16:29+00:00 [Note] [Entrypoint]: Creating user edusmart
+mysql-1       | 2026-12-29 05:16:29+00:00 [Note] [Entrypoint]: Giving user edusmart access to schema edusmart_learning
+mysql-1       | 
+mysql-1       | 2026-12-29 05:16:29+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01_schema.sql
+mysql-1       | 
+mysql-1       | 
+mysql-1       | 2026-12-29 05:16:29+00:00 [Note] [Entrypoint]: Stopping temporary server
+mysql-1       | 2026-12-29T05:16:29.349131Z 14 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 8.4.13).
+mysql-1       | 2026-12-29T05:16:30.649604Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+mysql-1       | 2026-12-29T05:16:30.649617Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+mysql-1       | 2026-12-29 05:16:31+00:00 [Note] [Entrypoint]: Temporary server stopped
+mysql-1       | 
+mysql-1       | 2026-12-29 05:16:31+00:00 [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+mysql-1       | 
+mysql-1       | 2026-12-29T05:16:31.365559Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+mysql-1       | 2026-12-29T05:16:31.578851Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.4.13) starting as process 1
+mysql-1       | 2026-12-29T05:16:31.578854Z 0 [System] [MY-015150] [Server] Server version with update: '8.4.13.1'
+mysql-1       | 2026-12-29T05:16:31.583042Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+mysql-1       | 2026-12-29T05:16:32.819459Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+mysql-1       | 2026-12-29T05:16:32.980883Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+mysql-1       | 2026-12-29T05:16:32.980910Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+mysql-1       | 2026-12-29T05:16:32.982224Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+mysql-1       | 2026-12-29T05:16:33.003389Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+mysql-1       | 2026-12-29T05:16:33.003448Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.13'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+mysql-1       | 2026-12-29T05:17:39.874804Z 0 [System] [MY-013172] [Server] Received SHUTDOWN from user <via user signal>. Shutting down mysqld (Version: 8.4.13).
+mysql-1       | 2026-12-29T05:17:40.473905Z 0 [System] [MY-010910] [Server] /usr/sbin/mysqld: Shutdown complete (mysqld 8.4.13)  MySQL Community Server - GPL.
+mysql-1       | 2026-12-29T05:17:40.473920Z 0 [System] [MY-015016] [Server] MySQL Server - end.

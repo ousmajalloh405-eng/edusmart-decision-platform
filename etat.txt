@@ -1,0 +1,89 @@
+NAME                       IMAGE                                                 COMMAND                  SERVICE         CREATED              STATUS                   PORTS
+edusmart-elasticsearch-1   docker.elastic.co/elasticsearch/elasticsearch:9.4.2   "/bin/tini -- /usr/l…"   elasticsearch   3 minutes ago        Up 3 minutes (healthy)   127.0.0.1:9200->9200/tcp, 9300/tcp
+edusmart-filebeat-1        docker.elastic.co/beats/filebeat:9.4.2                "/usr/bin/tini -- /u…"   filebeat        About a minute ago   Up About a minute        
+edusmart-generateur-1      edusmart-pipeline                                     "python generateur.py"   generateur      About a minute ago   Up About a minute        
+edusmart-kibana-1          docker.elastic.co/kibana/kibana:9.4.2                 "/bin/tini -- /usr/l…"   kibana          3 minutes ago        Up 3 minutes             127.0.0.1:5601->5601/tcp
+edusmart-logstash-1        docker.elastic.co/logstash/logstash:9.4.2             "/usr/local/bin/dock…"   logstash        3 minutes ago        Up 3 minutes             5044/tcp, 9600/tcp
+edusmart-redis-1           redis:7.4-alpine                                      "docker-entrypoint.s…"   redis           5 minutes ago        Up 5 minutes (healthy)   127.0.0.1:6380->6379/tcp
+index                            docs.count store.size
+edusmart-csv-absences                 24210      2.5mb
+edusmart-csv-departements                15     11.8kb
+edusmart-csv-enseignants                100       36kb
+edusmart-csv-salaires                 17976      2.4mb
+edusmart-mongodb-events              197995     38.7mb
+edusmart-mysql-cours                   2000    608.1kb
+edusmart-mysql-modules                  500    101.8kb
+edusmart-mysql-notes                 214564     52.4mb
+edusmart-mysql-progression             8902      1.7mb
+edusmart-mysql-quiz                    5000      1.2mb
+edusmart-mysql-temps-connexion        80000     13.8mb
+edusmart-postgresql-classes              10     14.1kb
+edusmart-postgresql-etudiants         15000      5.2mb
+edusmart-postgresql-filieres             13     23.6kb
+edusmart-postgresql-inscriptions      12723      2.8mb
+edusmart-postgresql-paiements          4701      1.7mb
+edusmart-quarantaine                 307097    169.9mb
+edusmart-redis-classements             1279    348.3kb
+edusmart-redis-compteurs                  1      7.7kb
+edusmart-redis-derniers-cours          2120    323.4kb
+edusmart-redis-notifications            788     64.2kb
+edusmart-redis-progression             1511    381.5kb
+edusmart-redis-sessions                3353      512kb
+edusmart-tempsreel-apprentissage         89    109.4kb
+edusmart-tempsreel-autre                  7     41.6kb
+edusmart-tempsreel-connexion            114    105.9kb
+edusmart-tempsreel-paiement              19     79.7kb
+edusmart-tempsreel-quiz                  14     78.4kb
+etudiants-360                         18497      2.9mb
+{"count":243,"_shards":{"total":5,"successful":5,"skipped":0,"failed":0}}
+{
+  "took" : 3,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 10000,
+      "relation" : "gte"
+    },
+    "max_score" : null,
+    "hits" : [
+      {
+        "_index" : "etudiants-360",
+        "_id" : "TDGP8zjtaxWIcU0HkxCoI5gAAAAAAAAA",
+        "_score" : null,
+        "_source" : {
+          "nb_sources" : 2,
+          "derniere_activite" : "2026-12-29T05:20:42.229Z",
+          "notes" : {
+            "nombre" : 15,
+            "moyenne_pct" : 70.23666666666666
+          },
+          "nb_signaux" : 1,
+          "parcours" : {
+            "progression" : 19.23
+          },
+          "lignes_mongodb" : 0,
+          "lignes_redis" : 3,
+          "a_examiner" : false,
+          "connexions" : {
+            "minutes" : 204.0,
+            "nombre" : 6
+          },
+          "etudiant" : "LMS-000003",
+          "lignes_mysql" : 22,
+          "signaux" : [
+            "progression_faible"
+          ]
+        },
+        "sort" : [
+          2
+        ]
+      }
+    ]
+  }
+}
