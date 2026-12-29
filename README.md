@@ -75,9 +75,12 @@ Si Elasticsearch s'arrête tout seul, la cause la plus fréquente est `vm.max_ma
 | 4 - Fiches étudiants | Quels dossiers un enseignant devrait-il regarder ? |
 | 5 - Cours, quiz et connexions | Quels cours et quiz existent, et qui se connecte ? |
 
+![Vue du directeur](docs/captures/directeur.png)
+![Suivi d'un seul étudiant](docs/captures/suivi.png)
 ![Pilotage](docs/captures/pilotage.png)
 ![Temps réel](docs/captures/direct.png)
 ![Fiches étudiants](docs/captures/fiches.png)
+![Cours, quiz et connexions](docs/captures/cours.png)
 
 ## Tests
 
@@ -94,6 +97,7 @@ Si Elasticsearch s'arrête tout seul, la cause la plus fréquente est `vm.max_ma
 
 - Les données sont fictives et tirées au hasard. Les tableaux montrent que le pipeline fonctionne, pas une réalité scolaire : un score moyen de 50 % vient du générateur.
 - `notes.csv` et `events.jsonl` sont trop lourds pour le dépôt. Ils sont **recréés par simulation** avec les règles des scripts des groupes. Pour utiliser les originaux, dépose-les dans `data/brut/mysql/` et `data/brut/mongodb/` avant `make sources`.
+- La colonne `valide` des notes contredit souvent le score. La réussite affichée est calculée : 50 % ou plus.
 - PostgreSQL n'a aucune clé commune avec les autres sources. Les fiches étudiants ne contiennent donc ni nom ni paiement.
 - La sécurité d'Elasticsearch est désactivée. C'est acceptable sur son propre ordinateur avec des données fictives, jamais en production.
 
