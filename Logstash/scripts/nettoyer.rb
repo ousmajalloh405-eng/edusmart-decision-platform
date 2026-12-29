@@ -351,6 +351,14 @@ def e_absences(d)
    lire_date(d["date_absence"] || d["annee"])]
 end
 
+# Ce que l'action concerne, en une phrase courte
+def detail(cours, score, montant)
+  return "Cours #{cours.sub('COURSE-', 'n° ')}" if cours.is_a?(String) && !cours.empty?
+  return "Note : #{score.to_i} / 20" if score && score.between?(0, 20)
+  return "#{montant.to_i.to_s.gsub(/(\d)(?=(\d{3})+$)/, '\\1 ')} FCFA" if montant && montant > 0
+  "-"
+end
+
 def e_events(d)
   version = texte(d["app_version"])
   if version.nil?
@@ -369,14 +377,16 @@ def e_events(d)
   type = d["event_type"].to_s.upcase
   anomalies << "type_evenement_manquant" if type.empty?
   score = nombre(meta["score"] || d["score"])
+  montant = nombre(meta["amount_cfa"])
   [{ "etudiant" => code_lms(d["student_code"]), "type_evenement" => type, "action" => ACTIONS[type] || type,
+     "detail" => detail(d["course_code"], score, montant),
      "famille" => FAMILLES[type.split("_").first] || "autre",
      "session_id" => d["session_id"], "code_module" => d["module_code"], "code_cours" => d["course_code"],
      "code_quiz" => d["quiz_code"], "appareil" => d["device"], "systeme" => harmoniser(SYSTEMES, d["operating_system"], "systeme"),
      "version_app" => version, "ip" => adresse_ip(d["ip_address"]), "ville" => harmoniser(VILLES, d["city"], "ville"),
      "pays" => d["country"], "duree_secondes" => duree, "succes" => d["success"],
      "score" => score, "score_pct" => type == "QUIZ_SUBMITTED" ? controler_score(score, 20.0) : nil,
-     "montant" => nombre(meta["amount_cfa"]), "mode_paiement" => harmoniser(MODES, meta["payment_provider"], "mode_paiement"),
+     "montant" => montant, "mode_paiement" => harmoniser(MODES, meta["payment_provider"], "mode_paiement"),
      "code_erreur" => meta["error_code"], "reseau" => meta["network"] }, lire_date(d["timestamp"])]
 end
 

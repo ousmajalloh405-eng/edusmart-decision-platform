@@ -7,28 +7,59 @@ import json
 import os
 
 objets = []
-BLEU = "#1565C0"
-QUALITES = {"valide": "#2E7D32", "corrigee": "#64B5F6", "signalee": "#F9A825", "rejetee": "#C62828"}
+BLEU, ROUGE = "#257de0", "#dc3c3d"
+# Une valeur garde la même couleur sur tous les graphiques
+COULEURS = {
+    "qualite": {"valide": "#0aac23", "corrigee": "#257de0", "signalee": "#fbb315", "rejetee": "#dc3c3d"},
+    "appareil": {"Mobile": "#257de0", "Ordinateur": "#f47230", "Tablette": "#00b894"},
+    "famille": {"connexion": "#257de0", "apprentissage": "#f47230", "quiz": "#00b894", "paiement": "#f2a600", "autre": "#ee7fac"},
+    "type_cours": {"Vidéo": "#257de0", "PDF": "#f47230", "TP": "#00b894", "Projet": "#f2a600"},
+    "ville": {"Dakar": "#257de0", "Thiès": "#f47230", "Saint-Louis": "#00b894"},
+}
+# Noms lisibles des champs dans les listes de Kibana
+LIBELLES = {"@timestamp": "Date", "etudiant": "Étudiant", "action": "Action", "detail": "Détail", "ville": "Ville", "score": "Note",
+            "score_max": "Note maximale", "score_pct": "Note (%)", "categorie": "Matière", "niveau": "Niveau"}
+# Le code technique reste dans les données ; Kibana affiche la phrase
+PHRASES = {
+    "qualite": {"valide": "Valide", "corrigee": "Corrigée", "signalee": "Signalée", "rejetee": "Rejetée"},
+    "source": {"postgresql": "PostgreSQL (scolarité)", "mysql": "MySQL (cours et notes)", "mongodb": "MongoDB (mobile)",
+               "csv": "CSV (RH)", "redis": "Redis (sessions)", "tempsreel": "Temps réel"},
+    "famille": {"connexion": "Connexion", "apprentissage": "Cours et vidéos", "quiz": "Quiz", "paiement": "Paiement", "autre": "Autre"},
+    "signaux": {"peu_de_connexions": "Se connecte peu", "progression_faible": "Avance lentement", "moyenne_basse": "Moyenne basse"},
+    "anomalies": {
+        "score_superieur_max": "Note au-dessus du maximum", "tentative_invalide": "Numéro de tentative faux",
+        "etudiant_absent_mysql": "Étudiant inconnu de la plateforme", "score_negatif": "Note négative",
+        "deconnexion_manquante": "Déconnexion non enregistrée", "dernier_cours_inexistant": "Dernier cours introuvable",
+        "version_manquante": "Version de l'app absente", "ip_manquante": "Adresse IP absente", "duree_negative": "Durée négative",
+        "etudiant_non_identifie": "Étudiant non identifié", "reduction_hors_limites": "Réduction impossible",
+        "identifiant_duplique": "Identifiant en double", "bourse_non_renseignee": "Bourse non renseignée",
+        "progression_superieure_100": "Progression au-dessus de 100 %", "ip_invalide": "Adresse IP fausse",
+        "statut_manquant": "Statut absent", "statut_inconnu": "Statut inconnu", "montant_negatif": "Paiement négatif",
+        "inscription_inexistante": "Paiement sans inscription", "etudiant_inexistant": "Inscription sans étudiant"},
+    "corrections": {
+        "code_etudiant_harmonise": "Code étudiant", "systeme_harmonise": "Système du téléphone", "ville_harmonise": "Ville",
+        "categorie_harmonise": "Matière", "version_harmonise": "Version de l'app", "duree_recalculee": "Durée recalculée",
+        "appareil_harmonise": "Appareil", "date_harmonisee": "Format de date", "mode_paiement_harmonise": "Mode de paiement",
+        "tranche_harmonise": "Tranche de paiement", "telephone_harmonise": "Téléphone", "sexe_harmonise": "Sexe",
+        "type_inscription_harmonise": "Type d'inscription", "region_harmonise": "Région", "departement_harmonise": "Département"},
+}
 
 
-def couleurs_qualite():
-    """La même couleur pour la même qualité sur tous les graphiques."""
-    return {"assignments": [{"rule": {"type": "matchExactly", "values": [nom]}, "touched": True,
-                             "color": {"type": "colorCode", "colorCode": code}} for nom, code in QUALITES.items()],
+def couleurs(champ):
+    return {"assignments": [{"rule": {"type": "matchExactly", "values": [v]}, "touched": True,
+                             "color": {"type": "colorCode", "colorCode": c}} for v, c in COULEURS[champ].items()],
             "specialAssignments": [{"rule": {"type": "other"}, "color": {"type": "loop"}, "touched": False}],
             "paletteId": "eui_amsterdam_color_blind", "colorMode": {"type": "categorical"}}
 
 
-# Noms lisibles des champs dans les listes de Kibana
-LIBELLES = {"etudiant": "Étudiant", "action": "Action", "code_cours": "Cours", "ville": "Ville", "score": "Note",
-            "score_max": "Note maximale", "score_pct": "Note (%)", "categorie": "Matière", "niveau": "Niveau"}
-
-
 def vue(ident, motif, temps, nom):
     libelles = json.dumps({c: {"customLabel": n} for c, n in LIBELLES.items()}, ensure_ascii=False)
+    formats = {c: {"id": "static_lookup", "params": {"lookupEntries": [{"key": k, "value": v} for k, v in t.items()]}}
+               for c, t in PHRASES.items()}
+    formats["@timestamp"] = {"id": "date", "params": {"pattern": "DD/MM/YYYY HH:mm:ss"}}
     objets.append({"type": "index-pattern", "id": ident, "typeMigrationVersion": "8.0.0", "coreMigrationVersion": "8.8.0",
                    "attributes": {"title": motif, "name": nom, "timeFieldName": temps, "allowNoIndex": True,
-                                  "fieldAttrs": libelles}, "references": []})
+                                  "fieldAttrs": libelles, "fieldFormatMap": json.dumps(formats, ensure_ascii=False)}, "references": []})
 
 
 def nombre(titre):
@@ -55,37 +86,55 @@ def termes(titre, champ, taille=10):
                        "otherBucket": False, "missingBucket": False, "parentFormat": {"id": "terms"}}}
 
 
+def tranches(titre, champ):
+    return {"label": titre, "customLabel": True, "dataType": "number", "operationType": "range", "isBucketed": True,
+            "scale": "interval", "sourceField": champ,
+            "params": {"type": "histogram", "ranges": [{"from": 0, "to": 1000, "label": ""}], "maxBars": 10, "includeEmptyRows": True}}
+
+
 def temps(titre="Date", intervalle="auto"):
     return {"label": titre, "customLabel": True, "dataType": "date", "operationType": "date_histogram", "isBucketed": True,
             "scale": "interval", "sourceField": "@timestamp",
             "params": {"interval": intervalle, "includeEmptyRows": False, "dropPartials": False}}
 
 
-def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", serie=None):
-    """genre : metric, barres, barres_v, courbe, aires, anneau ou table. Le 2e axe découpe par couleur."""
+def lens(ident, titre, donnees, genre, mesures, axes=(), requete="", teinte=None, icone=None, seuils=None):
+    """genre : metric, barres, barres_v, courbe, aires, anneau ou table. Le 2e axe découpe par couleur.
+    teinte et icone : pour un chiffre. seuils : {colonne: [(couleur, à partir de), ...]} pour une table."""
     colonnes = {f"x{i}": a for i, a in enumerate(axes)} | {f"m{i}": m for i, m in enumerate(mesures)}
     acces_m = [f"m{i}" for i in range(len(mesures))]
     if genre == "metric":
         type_, visu = "lnsMetric", {"layerId": "c1", "layerType": "data", "metricAccessor": "m0"}
+        if teinte:
+            visu |= {"color": teinte, "icon": icone or "empty", "iconAlign": "right", "titlesTextAlign": "left", "valuesTextAlign": "left"}
     elif genre == "anneau":
         type_, visu = "lnsPie", {"shape": "donut", "layers": [{
             "layerId": "c1", "layerType": "data", "primaryGroups": ["x0"], "metrics": ["m0"],
             "numberDisplay": "percent", "categoryDisplay": "default", "legendDisplay": "default", "nestedLegend": False}]}
-        if axes[0]["sourceField"] == "qualite":
-            visu["layers"][0]["colorMapping"] = couleurs_qualite()
+        if axes[0]["sourceField"] in COULEURS:
+            visu["layers"][0]["colorMapping"] = couleurs(axes[0]["sourceField"])
     elif genre == "table":
         type_, visu = "lnsDatatable", {"layerId": "c1", "layerType": "data", "columns": [
             {"columnId": c, "width": 260} if c == "x0" and axes[0]["sourceField"] == "titre.brut" else {"columnId": c} for c in colonnes]}
+        for colonne in visu["columns"]:
+            if colonne["columnId"] in (seuils or {}):
+                paliers = seuils[colonne["columnId"]]
+                bornes = [d for _, d in paliers[1:]] + [100]
+                colonne |= {"colorMode": "cell", "palette": {"type": "palette", "name": "custom", "params": {
+                    "name": "custom", "steps": len(paliers), "reverse": False, "rangeType": "number", "rangeMin": 0, "rangeMax": 100,
+                    "progression": "fixed", "continuity": "all",
+                    "colorStops": [{"color": c, "stop": d} for c, d in paliers],
+                    "stops": [{"color": c, "stop": f} for (c, _), f in zip(paliers, bornes)]}}}
     else:
         forme = {"barres": "bar_horizontal_stacked", "barres_v": "bar_stacked", "courbe": "line", "aires": "area_stacked"}[genre]
         couche = {"layerId": "c1", "layerType": "data", "accessors": acces_m, "xAccessor": "x0", "seriesType": forme,
                   "position": "top", "showGridlines": False}
         if len(axes) > 1:
             couche["splitAccessor"] = "x1"
-            if axes[1]["sourceField"] == "qualite":
-                couche["colorMapping"] = couleurs_qualite()
+            if axes[1]["sourceField"] in COULEURS:
+                couche["colorMapping"] = couleurs(axes[1]["sourceField"])
         else:
-            couche["yConfig"] = [{"forAccessor": m, "color": c} for m, c in zip(acces_m, (BLEU, "#C62828"))]
+            couche["yConfig"] = [{"forAccessor": m, "color": c} for m, c in zip(acces_m, (BLEU, ROUGE))]
         type_, visu = "lnsXY", {
             "legend": {"isVisible": len(axes) > 1 or len(mesures) > 1, "position": "right"}, "valueLabels": "hide",
             "fittingFunction": "None", "preferredSeriesType": forme, "layers": [couche],
@@ -119,6 +168,14 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, ch
     sortie, references = [], []
     genres = {o["id"]: o["type"] for o in objets}
     chiffres = {o["id"] for o in objets if o["attributes"].get("visualizationType") == "lnsMetric"}
+    liens = " · ".join(f"**{t}**" if i == ident else f"[{t}](#/view/{i})" for i, t in MENU.items())
+    bandeau = f"## {titre.split(' - ')[-1]}\n{description}\n\n{liens}"
+    sortie.append({"type": "visualization", "panelIndex": "menu", "gridData": {"x": 0, "y": 0, "w": 48, "h": 6, "i": "menu"},
+                   "embeddableConfig": {"hidePanelTitles": True, "enhancements": {}, "savedVis": {
+                       "title": "", "description": "", "type": "markdown", "uiState": {},
+                       "params": {"markdown": bandeau, "fontSize": 12, "openLinksInNewTab": False},
+                       "data": {"aggs": [], "searchSource": {"query": {"query": "", "language": "kuery"}, "filter": []}}}}})
+    y = 6
     for n, (visu, largeur, hauteur, *periode) in enumerate(panneaux):
         if x + largeur > 48:
             x, y, haut = 0, y + haut, 0
@@ -150,6 +207,11 @@ def tableau(ident, titre, description, panneaux, debut, fin, rafraichir=None, ch
                    "attributes": attributs, "references": references})
 
 
+MENU = {"edusmart-directeur": "Directeur", "edusmart-qualite": "Qualité", "edusmart-pilotage": "Pilotage",
+        "edusmart-direct": "Temps réel", "edusmart-fiches": "Fiches étudiants", "edusmart-cours": "Cours et quiz"}
+# Fonds clairs des grands chiffres : le texte reste noir et lisible
+CIEL, VERT, AMBRE, ROSE = "#cce3fd", "#d3f2d8", "#fdebc2", "#fbd5d5"
+NOTE = [("#fbd5d5", 0), ("#fdebc2", 40), ("#d3f2d8", 50)]
 T, D, F = "edusmart-tout", "edusmart-direct", "edusmart-fiches"
 vue(T, "edusmart-*", "@timestamp", "EduSmart - toutes les sources")
 vue(D, "edusmart-tempsreel-*", "@timestamp", "EduSmart - temps réel")
@@ -158,11 +220,11 @@ vue(F, "etudiants-360", "derniere_activite", "EduSmart - fiches étudiants")
 BATCH = 'not source : "tempsreel"'
 tableau("edusmart-qualite", "EduSmart 1 - Qualité des données",
         "Ce que les 5 sources contiennent vraiment : lignes utilisables, signalées ou rejetées, et pourquoi.", [
-            (lens("q1", "Lignes reçues", T, "metric", [nombre("Lignes reçues")], requete=BATCH), 12, 6),
+            (lens("q1", "Lignes reçues", T, "metric", [nombre("Lignes reçues")], requete=BATCH, teinte=CIEL, icone="storage"), 12, 6),
             (lens("q2", "Lignes valides ou corrigées", T, "metric", [nombre("Valides ou corrigées")],
-                  requete=f'{BATCH} and qualite : ("valide" or "corrigee")'), 12, 6),
-            (lens("q3", "Lignes signalées", T, "metric", [nombre("Signalées, gardées")], requete=f'{BATCH} and qualite : "signalee"'), 12, 6),
-            (lens("q4", "Lignes en quarantaine", T, "metric", [nombre("En quarantaine")], requete=f'{BATCH} and qualite : "rejetee"'), 12, 6),
+                  requete=f'{BATCH} and qualite : ("valide" or "corrigee")', teinte=VERT, icone="checkInCircleFilled"), 12, 6),
+            (lens("q3", "Lignes signalées", T, "metric", [nombre("Signalées, gardées")], requete=f'{BATCH} and qualite : "signalee"', teinte=AMBRE, icone="flag"), 12, 6),
+            (lens("q4", "Lignes en quarantaine", T, "metric", [nombre("En quarantaine")], requete=f'{BATCH} and qualite : "rejetee"', teinte=ROSE, icone="alert"), 12, 6),
             (lens("q5", "Répartition par qualité", T, "anneau", [nombre("Lignes")], [termes("Qualité", "qualite")], BATCH), 16, 14),
             (lens("q6", "Anomalies les plus fréquentes", T, "barres", [nombre("Lignes")], [termes("Anomalie", "anomalies", 15)], BATCH), 32, 14),
             (lens("q7", "Qualité par source", T, "barres", [nombre("Lignes")],
@@ -175,12 +237,12 @@ tableau("edusmart-qualite", "EduSmart 1 - Qualité des données",
 INS, PAI = 'entite : "inscriptions" and not qualite : "rejetee"', 'entite : "paiements" and not qualite : "rejetee"'
 tableau("edusmart-pilotage", "EduSmart 2 - Pilotage",
         "Activité académique, pédagogique, financière et RH, calculée sans les lignes rejetées.", [
-            (lens("p1", "Étudiants", T, "metric", [nombre("Étudiants au fichier")], requete='entite : "etudiants"'), 12, 6),
-            (lens("p2", "Inscriptions", T, "metric", [nombre("Inscriptions exploitables")], requete=INS), 12, 6),
+            (lens("p1", "Étudiants", T, "metric", [nombre("Étudiants au fichier")], requete='entite : "etudiants"', teinte=CIEL, icone="users"), 12, 6),
+            (lens("p2", "Inscriptions", T, "metric", [nombre("Inscriptions exploitables")], requete=INS, teinte=CIEL, icone="document"), 12, 6),
             (lens("p3", "Encaissements validés", T, "metric", [mesure("FCFA encaissés (statut VALIDE)", "sum", "montant", 1)],
-                  requete=f'{PAI} and statut : "VALIDE"'), 12, 6),
+                  requete=f'{PAI} and statut : "VALIDE"', teinte=VERT, icone="currency"), 12, 6),
             (lens("p4", "Score moyen", T, "metric", [mesure("Score moyen aux quiz (%)", "average", "score_pct", 2)],
-                  requete='entite : "notes" and not qualite : "rejetee"'), 12, 6),
+                  requete='entite : "notes" and not qualite : "rejetee"', teinte=AMBRE, icone="starFilled"), 12, 6),
             (lens("p5", "Inscriptions par filière", T, "barres", [nombre("Inscriptions")], [termes("Filière", "filiere")], INS), 24, 14),
             (lens("p6", "Inscriptions par région", T, "barres", [nombre("Inscriptions")], [termes("Région", "region", 14)], INS), 24, 14),
             (lens("p7", "Montants validés par mode de paiement", T, "barres", [mesure("FCFA", "sum", "montant", 1)],
@@ -196,14 +258,14 @@ tableau("edusmart-pilotage", "EduSmart 2 - Pilotage",
 
 tableau("edusmart-direct", "EduSmart 3 - Temps réel",
         "Événements produits en ce moment, transportés par Filebeat puis Logstash.", [
-            (lens("d1", "Événements", D, "metric", [nombre("Événements, 15 dernières minutes")]), 12, 6),
-            (lens("d2", "Étudiants actifs", D, "metric", [mesure("Étudiants actifs", "unique_count", "etudiant")]), 12, 6),
+            (lens("d1", "Événements", D, "metric", [nombre("Événements, 15 dernières minutes")], teinte=CIEL, icone="bolt"), 12, 6),
+            (lens("d2", "Étudiants actifs", D, "metric", [mesure("Étudiants actifs", "unique_count", "etudiant")], teinte=CIEL, icone="users"), 12, 6),
             (lens("d3", "Paiements réussis", D, "metric", [mesure("FCFA payés", "sum", "montant", 1)],
-                  requete='type_evenement : "PAYMENT_SUCCESS"'), 12, 6),
-            (lens("d4", "Événements avec anomalie", D, "metric", [nombre("Événements signalés")], requete='qualite : "signalee"'), 12, 6),
+                  requete='type_evenement : "PAYMENT_SUCCESS"', teinte=VERT, icone="currency"), 12, 6),
+            (lens("d4", "Événements avec anomalie", D, "metric", [nombre("Événements signalés")], requete='qualite : "signalee"', teinte=AMBRE, icone="flag"), 12, 6),
             (lens("d5", "Arrivée des événements par famille", D, "aires", [nombre("Événements")],
                   [temps("Heure"), termes("Famille", "famille", 5)]), 48, 14),
-            (lens("d6", "Types d'événements", D, "barres", [nombre("Événements")], [termes("Type", "type_evenement", 14)]), 24, 14),
+            (lens("d6", "Types d'événements", D, "barres", [nombre("Événements")], [termes("Action", "action", 14)]), 24, 14),
             (lens("d7", "Événements par ville", D, "anneau", [nombre("Événements")], [termes("Ville", "ville", 5)]), 24, 14),
             (lens("d8", "Qui est actif en ce moment", D, "table", [nombre("Événements")],
                   [termes("Étudiant", "etudiant", 20), termes("Ville", "ville", 1)]), 24, 14),
@@ -213,15 +275,15 @@ tableau("edusmart-direct", "EduSmart 3 - Temps réel",
 
 tableau("edusmart-fiches", "EduSmart 4 - Fiches étudiants",
         "Une fiche par étudiant LMS. Les signaux invitent à regarder un dossier, ils ne jugent pas l'étudiant.", [
-            (lens("f1", "Fiches", F, "metric", [nombre("Fiches étudiants")]), 16, 6),
+            (lens("f1", "Fiches", F, "metric", [nombre("Fiches étudiants")], teinte=CIEL, icone="users"), 16, 6),
             (lens("f2", "Présents dans plusieurs sources", F, "metric", [nombre("Présents dans 2 sources ou plus")],
-                  requete="nb_sources >= 2"), 16, 6),
-            (lens("f3", "Dossiers à regarder", F, "metric", [nombre("Au moins 2 signaux")], requete="a_examiner : true"), 16, 6),
+                  requete="nb_sources >= 2", teinte=VERT, icone="link"), 16, 6),
+            (lens("f3", "Dossiers à regarder", F, "metric", [nombre("Au moins 2 signaux")], requete="a_examiner : true", teinte=AMBRE, icone="flag"), 16, 6),
             (lens("f4", "Signaux", F, "barres", [nombre("Étudiants")], [termes("Signal", "signaux")]), 24, 14),
             (lens("f5", "Dossiers à regarder en premier", F, "table", [
                 mesure("Nombre de signaux", "max", "nb_signaux", 1), mesure("Score moyen (%)", "average", "notes.moyenne_pct", 2),
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Minutes de connexion", "sum", "connexions.minutes", 1)],
-                [termes("Étudiant", "etudiant", 50)], "a_examiner : true"), 24, 14),
+                [termes("Étudiant", "etudiant", 50)], "a_examiner : true", seuils={"m1": NOTE}), 24, 14),
         ], "2020-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z")
 
 COURS, QUIZ = 'entite : "cours" and not qualite : "rejetee"', 'entite : "quiz" and not qualite : "rejetee"'
@@ -230,10 +292,10 @@ SESSIONS = 'source : "redis" and entite : "sessions" and statut : "ONLINE" and n
 CONNEXIONS = 'entite : "temps_connexion" and not qualite : "rejetee"'
 tableau("edusmart-cours", "EduSmart 5 - Cours, quiz et connexions",
         "Le catalogue de cours, les passages de quiz et les étudiants qui se connectent à la plateforme.", [
-            (lens("c1", "Cours", T, "metric", [nombre("Cours au catalogue")], requete=COURS), 12, 6),
-            (lens("c2", "Quiz", T, "metric", [nombre("Quiz au catalogue")], requete=QUIZ), 12, 6),
-            (lens("c3", "Passages de quiz", T, "metric", [nombre("Passages de quiz exploitables")], requete=PASSAGES), 12, 6),
-            (lens("c4", "Sessions ouvertes", T, "metric", [nombre("Sessions ouvertes (export Redis)")], requete=SESSIONS), 12, 6),
+            (lens("c1", "Cours", T, "metric", [nombre("Cours au catalogue")], requete=COURS, teinte=CIEL, icone="document"), 12, 6),
+            (lens("c2", "Quiz", T, "metric", [nombre("Quiz au catalogue")], requete=QUIZ, teinte=CIEL, icone="editorComment"), 12, 6),
+            (lens("c3", "Passages de quiz", T, "metric", [nombre("Passages de quiz exploitables")], requete=PASSAGES, teinte=VERT, icone="checkInCircleFilled"), 12, 6),
+            (lens("c4", "Sessions ouvertes", T, "metric", [nombre("Sessions ouvertes (export Redis)")], requete=SESSIONS, teinte=AMBRE, icone="online"), 12, 6),
             (lens("c5", "Cours par catégorie et par type", T, "barres", [nombre("Cours")],
                   [termes("Catégorie", "categorie"), termes("Type", "type_cours", 6)], COURS), 24, 14),
             (lens("c6", "Quiz réussis et échoués par catégorie", T, "barres", [
@@ -258,19 +320,25 @@ FINI_QUIZ, FINI_COURS = 'type_evenement : "QUIZ_SUBMITTED"', 'type_evenement : "
 tableau("edusmart-directeur", "EduSmart 0 - Vue du directeur",
         "Qui se connecte, qui termine un cours ou un quiz, et avec quelle note. Le menu du haut suit un seul étudiant.", [
             (lens("b1", "Connectés", D, "metric", [mesure("Étudiants connectés (15 min)", "unique_count", "etudiant")],
-                  requete='type_evenement : "LOGIN"'), 12, 6, *DIRECT),
-            (lens("b2", "Cours terminés", D, "metric", [nombre("Cours terminés (15 min)")], requete=FINI_COURS), 12, 6, *DIRECT),
-            (lens("b3", "Quiz terminés", D, "metric", [nombre("Quiz terminés (15 min)")], requete=FINI_QUIZ), 12, 6, *DIRECT),
+                  requete='type_evenement : "LOGIN"', teinte=CIEL, icone="users"), 12, 6, *DIRECT),
+            (lens("b2", "Cours terminés", D, "metric", [nombre("Cours terminés (15 min)")], requete=FINI_COURS, teinte=VERT, icone="checkInCircleFilled"), 12, 6, *DIRECT),
+            (lens("b3", "Quiz terminés", D, "metric", [nombre("Quiz terminés (15 min)")], requete=FINI_QUIZ, teinte=VERT, icone="document"), 12, 6, *DIRECT),
             (lens("b4", "Note moyenne", D, "metric", [mesure("Note moyenne sur 20 (15 min)", "average", "score", 2)],
-                  requete=f"{FINI_QUIZ} and score <= 20"), 12, 6, *DIRECT),
-            (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "code_cours", "score", "ville"],
-                     "etudiant : *"), 48, 16, *DIRECT),
+                  requete=f"{FINI_QUIZ} and score <= 20", teinte=AMBRE, icone="starFilled"), 12, 6, *DIRECT),
+            (lens("b8", "Activité minute par minute", D, "aires", [nombre("Actions")], [temps("Heure"), termes("Famille", "famille", 5)]), 30, 12, *DIRECT),
+            (lens("b9", "Ce qu'ils font le plus", D, "barres", [nombre("Actions")], [termes("Action", "action", 8)]), 18, 12, *DIRECT),
+            (journal("b5", "Ce que font les étudiants, en direct", D, ["etudiant", "action", "detail", "ville"], "etudiant : *"), 48, 14, *DIRECT),
+            (lens("b10", "Quiz réussis et échoués par mois", T, "barres_v", [
+                filtrer(nombre("Réussis (50 % ou plus)"), "score_pct >= 50"), filtrer(nombre("Échoués"), "score_pct < 50")],
+                [temps("Mois", "1M")], PASSAGES), 24, 12, "2025-07-01T00:00:00.000Z", "2026-08-01T00:00:00.000Z"),
+            (lens("b11", "Répartition des notes (%)", T, "barres_v", [nombre("Passages de quiz")], [tranches("Note (%)", "score_pct")], PASSAGES), 24, 12),
             (lens("b6", "Bilan de chaque étudiant", F, "table", [
                 mesure("Quiz passés", "sum", "notes.nombre", 1), mesure("Note moyenne (%)", "average", "notes.moyenne_pct", 2),
                 mesure("Progression (%)", "average", "parcours.progression", 2), mesure("Connexions", "sum", "connexions.nombre", 1),
-                mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)]), 48, 14),
+                mesure("Minutes en ligne", "sum", "connexions.minutes", 1)], [termes("Étudiant", "etudiant", 100)],
+                seuils={"m1": NOTE}), 48, 14),
             (journal("b7", "Notes aux quiz, une par une", T, ["etudiant", "categorie", "niveau", "score", "score_max", "score_pct"],
-                     PASSAGES), 48, 16),
+                     PASSAGES), 48, 14),
         ], "2000-01-01T00:00:00.000Z", "2030-01-01T00:00:00.000Z", 30000, ("Choisir un étudiant", "etudiant", T))
 
 if __name__ == "__main__":

@@ -88,7 +88,11 @@ verifier("événement", [h["ville"], h["systeme"], h["version_app"], h["ip"], h[
          ["Dakar", "Android", "2.4.0", nil, nil, %w[duree_negative ip_invalide]])
 verifier("action lisible", h["action"], "S'est connecté")
 h, = passer("events", EVT.merge("event_type" => "QUIZ_SUBMITTED", "metadata" => { "score" => 15 }))
-verifier("quiz terminé", [h["action"], h["score"], h["score_pct"]], ["A terminé un quiz", 15.0, 75.0])
+verifier("quiz terminé", [h["action"], h["detail"], h["score"], h["score_pct"]], ["A terminé un quiz", "Note : 15 / 20", 15.0, 75.0])
+h, = passer("events", EVT.merge("event_type" => "PAYMENT_SUCCESS", "metadata" => { "amount_cfa" => 25000 }))
+verifier("paiement lisible", [h["action"], h["detail"]], ["A payé", "25 000 FCFA"])
+h, = passer("events", EVT.merge("event_type" => "COURSE_COMPLETED", "course_code" => "COURSE-12"))
+verifier("cours lisible", [h["action"], h["detail"]], ["A terminé un cours", "Cours n° 12"])
 h, = passer("events", EVT.reject { |c, _| c == "student_code" })
 verifier("sans étudiant", h["anomalies"].include?("etudiant_non_identifie"), true)
 
